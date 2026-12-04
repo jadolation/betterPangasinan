@@ -5,6 +5,17 @@
   if (!root) return;
   const $ = id => document.getElementById(id), form = $('pl-filters');
   const node = (tag, text, parent) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (parent) parent.append(el); return el; };
+  const iconPaths = {
+    pin: '<path d="M12 21s6-5.4 6-10a6 6 0 1 0-12 0c0 4.6 6 10 6 10Z"/><circle cx="12" cy="11" r="2"/>',
+    alert: '<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5M12 18h.01"/>',
+    dpwh: '<path d="M4 21V8l8-5 8 5v13M8 21v-6h8v6M7 10h.01M12 10h.01M17 10h.01"/>',
+    fmr: '<path d="M4 20c4-5 5-11 16-16M4 20h16M8 15l3 2M13 10l3 2"/>',
+    hfep: '<path d="M12 21s7-5.8 7-11a7 7 0 0 0-14 0c0 5.2 7 11 7 11Z"/><path d="M12 7v6M9 10h6"/>',
+    nia: '<path d="M12 3s6 6.2 6 11a6 6 0 0 1-12 0c0-4.8 6-11 6-11Z"/><path d="M9 16c1.2 1.5 2.8 2 5 1.5"/>',
+    other: '<path d="M4 6h16v14H4zM7 6V4h10v2M8 11h8M8 15h5"/>'
+  };
+  const icon = (name, className) => { const wrapper = node('span'); wrapper.className = className; wrapper.setAttribute('aria-hidden', 'true'); wrapper.innerHTML = `<svg viewBox="0 0 24 24">${iconPaths[name] || iconPaths.pin}</svg>`; return wrapper; };
+  const projectIcon = p => ['dpwh', 'fmr', 'hfep', 'nia'].includes(p.dataset) ? p.dataset : 'other';
   const point = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) && Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90;
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const words = value => String(value ?? 'Unknown').replaceAll('_', ' ');
@@ -25,7 +36,7 @@
   const excludedMapProjects = new Set(['fmr:house_only:ib:p722:r4']);
   let sourceProjectCount = 0;
   let projects = [], filtered = [], selected = null, page = 0, map, overview, layers = new Map();
-  let sourceCollection, boundaryCollection, activeSegment = 0, globalInspection = false, osmLayer = null, boundaryLayer = null;
+  let sourceCollection, boundaryCollection, activeSegment = 0, globalInspection = false, osmLayer = null, boundaryLayer = null, clusterLayer = null;
   let programLayers = {}, previousBasemap = 'osm', tileFailed = false, boundaryAvailable = false;
   const canPlot = pair => point(pair) && (globalInspection || Math.abs(pair[1]) <= mercatorLimit);
   if (matchMedia('(max-width:560px)').matches) $('pl-filter-panel').open = false;
@@ -46,11 +57,11 @@
     syncFilterUrl(); const url = new URL(location.href); url.searchParams.set('project', id); history.replaceState(null, '', url);
     renderList(); renderDetail(p);
     const segment = p.segments.find(s => s.index === activeSegment);
-    if (fit && segment) navigate([point(segment.start) ? segment.start : segment.end]);
+    if (fit) { if (segment) navigate([point(segment.start) ? segment.start : segment.end]); document.querySelector('.pl-map-layout')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     for (const [key, group] of layers) group.eachLayer(layer => { if (layer.setStyle) layer.setStyle({ weight: key === id ? 4 : 2 }); });
   }
   function renderDetail(p) {
-    const box = $('pl-detail'); box.replaceChildren(); node('h2', p.title, box);
+    const box = $('pl-detail'); box.replaceChildren(); const heading = node('div', undefined, box); heading.className = 'pl-detail-heading'; heading.append(icon(projectIcon(p), `pl-card-icon pl-card-icon--${projectIcon(p)}`)); node('h2', p.title, heading);
     if (p.title.length > 100) { const full = node('details', undefined, box); node('summary', 'Full project title', full); node('p', p.title, full); }
     node('p', programNames[p.dataset] || 'Other published program', box).className = 'pl-program';
     node('p', statusLabel(p.display_status), box).className = 'pl-assessment';
@@ -112,7 +123,8 @@
     const list = $('pl-list'); list.replaceChildren();
     for (const p of filtered.slice(page * 25, (page + 1) * 25)) {
       const card = node('article', undefined, list); card.className = 'pl-card'; card.setAttribute('aria-current', String(p.id === selected)); card.dataset.projectId = p.id;
-      const button = node('button', p.title, card); button.type = 'button'; button.addEventListener('click', () => select(p.id));
+      const heading = node('div', undefined, card); heading.className = 'pl-card-heading'; heading.append(icon(projectIcon(p), `pl-card-icon pl-card-icon--${projectIcon(p)}`));
+      const button = node('button', p.title, heading); button.type = 'button'; button.addEventListener('click', () => select(p.id));
       node('p', `${String(p.dataset).toUpperCase()} | ${statusLabel(p.display_status)} | ${words(p.comparison_status)}`, card);
       node('p', (p.stated_municipalities || []).map(m => m.name || m.psgc).join(', ') || 'Stated municipality unavailable', card);
       if (!p.segments.some(s => point(s.start) || point(s.end))) node('p', 'Location unavailable: no valid published coordinates.', card);
@@ -127,6 +139,12 @@
   }
   function applyVisibility() {
     if (!map) return;
+    if (projects.length > 100 && map.getZoom() < 9 && !globalInspection) {
+      for (const group of Object.values(programLayers)) group.remove();
+      renderClusters();
+      return;
+    }
+    if (clusterLayer) clusterLayer.remove();
     const visible = new Set(filtered.map(p => p.id));
     for (const p of projects) {
       const group = layers.get(p.id), parent = programLayers[programKey(p)];
@@ -141,6 +159,31 @@
     }
     if (boundaryLayer) { if ($('pl-layer-boundaries').checked) boundaryLayer.addTo(map); else boundaryLayer.remove(); }
   }
+  function renderClusters() {
+    if (!clusterLayer) clusterLayer = L.layerGroup();
+    clusterLayer.clearLayers();
+    const visible = new Set(filtered.map(p => p.id));
+    const buckets = new Map();
+    for (const feature of sourceCollection.features) {
+      if (feature.geometry?.type !== 'Point') continue;
+      const project = projects.find(row => row.id === feature.properties?.project_id);
+      const pair = feature.geometry.coordinates;
+      if (!project || !visible.has(project.id) || !point(pair) || !canPlot(pair) || !$( `pl-layer-${programKey(project)}`)?.checked || (needsReview(project) && !$('pl-layer-warnings').checked)) continue;
+      const projected = map.project([pair[1], pair[0]], map.getZoom());
+      const key = `${Math.floor(projected.x / 64)}:${Math.floor(projected.y / 64)}`;
+      const bucket = buckets.get(key) || { points: [], projects: new Set() };
+      bucket.points.push(pair); bucket.projects.add(project.id); buckets.set(key, bucket);
+    }
+    for (const bucket of buckets.values()) {
+      const center = bucket.points.reduce((sum, pair) => [sum[0] + pair[0], sum[1] + pair[1]], [0, 0]).map(value => value / bucket.points.length);
+      const count = bucket.projects.size;
+      const marker = L.marker([center[1], center[0]], { icon: L.divIcon({ className: 'pl-cluster-marker', html: `<span>${count}</span>`, iconSize: [42, 42], iconAnchor: [21, 21] }) });
+      marker.bindTooltip(`${count} published project${count === 1 ? '' : 's'} in this area`);
+      marker.on('click', () => { if (count > 1) map.fitBounds(bucket.points.map(pair => [pair[1], pair[0]]), { padding: [50, 50], maxZoom: 12, animate: false }); else select([...bucket.projects][0]); });
+      marker.addTo(clusterLayer);
+    }
+    clusterLayer.addTo(map);
+  }
   function backgroundStatus() {
     if (!map) return;
     const parts = [];
@@ -148,6 +191,7 @@
     else if ($('pl-basemap').value === 'none') parts.push('No remote basemap selected. Local data and source coordinates remain available.');
     else if (tileFailed) parts.push('OpenStreetMap background unavailable. Source markers, connections and available boundaries remain visible.');
     else parts.push('OpenStreetMap background; requests go to the external tile provider.');
+    if (projects.length > 100 && map.getZoom() < 9 && !globalInspection) parts.push('Project points are grouped at this zoom; zoom in for individual endpoints.');
     if (!boundaryAvailable) parts.push('Administrative boundaries unavailable; the default overview is an approximate viewport, not a boundary assessment.');
     $('pl-map-status').textContent = parts.join(' ');
   }
@@ -197,6 +241,7 @@
     // Display-only overview, never substituted for any missing project point.
     if (!boundaryAvailable) overview = L.latLngBounds([[15.15, 119.3], [16.8, 121.25]]);
     map.fitBounds(overview, { padding: [15, 15], animate: false });
+    map.on('zoomend', () => { applyVisibility(); backgroundStatus(); });
     programLayers = { fmr: L.layerGroup().addTo(map), dpwh: L.layerGroup().addTo(map), other: L.layerGroup().addTo(map) };
     for (const p of projects) layers.set(p.id, L.featureGroup());
     let unsupported = 0;
@@ -204,7 +249,8 @@
       const geometry = f.geometry, prop = f.properties, p = projects.find(row => row.id === prop.project_id), group = layers.get(p.id);
       if (geometry.type === 'Point' ? !canPlot(geometry.coordinates) : geometry.coordinates.some(pair => !canPlot(pair))) { unsupported++; continue; }
       const warning = needsReview(p);
-      const layer = geometry.type === 'Point' ? L.circleMarker([geometry.coordinates[1], geometry.coordinates[0]], { radius: prop.endpoint === 'end' ? 5 : 7, color: warning ? '#976300' : '#01407F', fillColor: prop.endpoint === 'end' ? '#FBC711' : '#01407F', fillOpacity: .85, weight: warning ? 3 : 2, className: 'pl-map-endpoint' }) : L.polyline(geometry.coordinates.map(pair => [pair[1], pair[0]]), { color: warning ? '#976300' : '#01407F', dashArray: '6 6', weight: 2 });
+      const markerIcon = L.divIcon({ className: 'pl-map-icon', html: `<span class="pl-map-symbol pl-map-symbol--${projectIcon(p)}${prop.endpoint === 'end' ? ' pl-map-symbol--end' : ''}${warning ? ' pl-map-symbol--warning' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${iconPaths[projectIcon(p)]}</svg></span>`, iconSize: [32, 32], iconAnchor: [16, 16] });
+      const layer = geometry.type === 'Point' ? L.marker([geometry.coordinates[1], geometry.coordinates[0]], { icon: markerIcon, keyboard: true, className: 'pl-map-endpoint' }) : L.polyline(geometry.coordinates.map(pair => [pair[1], pair[0]]), { color: warning ? '#976300' : '#01407F', dashArray: '6 6', weight: 2 });
       const segment = p.segments.find(value => value.index === prop.segment_index);
       const description = geometry.type === 'Point' ? endpointLabel(segment, prop.endpoint === 'end' ? 'end' : 'start') : titleComparison(segment) ? 'unverified source-title coordinate comparison, not a bridge alignment' : 'published endpoint connection';
       const text = node('span', `${warning ? '[!] ' : ''}${statusLabel(p.display_status)}: ${p.title}: ${description}`);
@@ -249,9 +295,9 @@
       node('p', 'The selected project is outside these filters. Choose a matching project to inspect its published location.', $('pl-detail'));
       if (syncUrl) { const url = new URL(location.href); url.searchParams.delete('project'); history.replaceState(null, '', url); }
     }
-    const totals = [['Geographically plausible', filtered.filter(p => p.display_status === 'plausible').length], ['Suspicious location', filtered.filter(p => p.display_status === 'suspicious').length], ['No usable coordinates', filtered.filter(p => !p.segments.some(s => point(s.start) || point(s.end))).length]];
+    const totals = [['Geographically plausible', filtered.filter(p => p.display_status === 'plausible').length, 'pin'], ['Suspicious location', filtered.filter(p => p.display_status === 'suspicious').length, 'alert'], ['No usable coordinates', filtered.filter(p => !p.segments.some(s => point(s.start) || point(s.end))).length, 'pin']];
     $('pl-summary').replaceChildren();
-    for (const [label, value] of totals) { const card = node('div', undefined, $('pl-summary')); node('strong', String(value), card); node('span', label, card); }
+    for (const [label, value, glyph] of totals) { const card = node('div', undefined, $('pl-summary')); card.append(icon(glyph, 'pl-summary-icon')); node('strong', String(value), card); node('span', label, card); }
     applyVisibility();
     renderList();
     if (syncUrl) syncFilterUrl();

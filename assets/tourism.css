@@ -19,6 +19,9 @@
   --tr-salt: #fbfaf7;
   --tr-sunset: #e8743b;
   --tr-sunset-ink: #a6431a;
+  --tr-sand-line: #e6d6bd;
+  --tr-verify-bg: #fdf0e8;
+  --tr-shadow-card: 0 10px 24px rgba(11, 79, 108, 0.14);
   --tr-bamboo: var(--brown-earth);
 }
 
@@ -42,7 +45,7 @@
 /* Filters */
 .tr-filters { display: grid; grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) auto auto; gap: 12px 16px; align-items: end; margin: 8px 0 18px; padding: 18px; background: var(--paper); border: 1px solid var(--line); border-top: 4px solid var(--tr-sea-teal); border-radius: var(--radius); font-family: var(--font-display); }
 .tr-field { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--ink); min-width: 0; }
-.tr-field input, .tr-field select { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #b8c6d4; border-radius: var(--radius); font: 15px var(--font-display); background: #fff; color: var(--ink); }
+.tr-field input, .tr-field select { width: 100%; min-height: var(--control-height); padding: 8px 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); font: 15px var(--font-display); background: var(--paper); color: var(--ink); }
 .tr-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 600; white-space: nowrap; }
 .tr-check input { width: 20px; height: 20px; accent-color: var(--tr-sea-ink); }
 .tr-filters .btn { min-height: 44px; }
@@ -50,8 +53,8 @@
 
 /* Cards */
 .tr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 20px; }
-.tr-card { display: flex; flex-direction: column; min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; transition: box-shadow .2s ease, transform .2s ease; }
-.tr-card:hover, .tr-card:focus-within { box-shadow: 0 10px 24px rgba(11, 79, 108, 0.14); transform: translateY(-2px); }
+.tr-card { display: flex; flex-direction: column; min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; transition: box-shadow .2s ease, transform .2s ease; }
+.tr-card:hover, .tr-card:focus-within { box-shadow: var(--tr-shadow-card); transform: translateY(-2px); }
 .tr-card-media { aspect-ratio: 4 / 3; background: var(--tr-sea-mist); overflow: hidden; }
 .tr-card-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .tr-card-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 20px; border-top: 4px solid var(--tr-sunset); }
@@ -69,10 +72,10 @@
 
 /* Detail */
 .tr-detail-host { margin-bottom: 32px; scroll-margin-top: 96px; }
-.tr-detail { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+.tr-detail { background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 20px; }
 .tr-back { margin-bottom: 16px; min-height: 44px; }
 .tr-detail-figure { margin: 0 0 18px; }
-.tr-detail-figure img { width: 100%; max-height: 440px; object-fit: cover; border-radius: 6px; display: block; background: var(--tr-sea-mist); }
+.tr-detail-figure img { width: 100%; max-height: 440px; object-fit: cover; border-radius: var(--radius-md); display: block; background: var(--tr-sea-mist); }
 .tr-detail-figure figcaption, .tr-food-figure figcaption { margin-top: 6px; font: 12px/1.5 var(--font-display); color: var(--ink-soft); }
 .tr-detail-head h2 { margin: 10px 0 8px; color: var(--tr-sea-deep); font-size: clamp(26px, 3.4vw, 36px); }
 .tr-detail-head h2:focus-visible { outline: 3px solid var(--gold); outline-offset: 4px; }
@@ -82,7 +85,7 @@
 .tr-detail-section { padding-top: 16px; margin-top: 16px; border-top: 1px solid var(--line); min-width: 0; }
 .tr-detail-section h3 { font-size: 18px; color: var(--tr-sea-deep); margin-bottom: 10px; }
 .tr-detail-section p, .tr-detail-section li { font-size: 15px; line-height: 1.6; overflow-wrap: anywhere; }
-.tr-map { height: 280px; border-radius: 6px; border: 1px solid var(--line); background: var(--tr-sea-mist); }
+.tr-map { height: 280px; border-radius: var(--radius-md); border: 1px solid var(--line); background: var(--tr-sea-mist); }
 .tr-map-links, .tr-route-source, .tr-checked, .tr-tariff-note { font: 13px/1.5 var(--font-display); color: var(--ink-soft); }
 .tr-marker { background: var(--tr-sunset); border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 2px var(--tr-sea-deep); }
 
@@ -103,7 +106,7 @@
 .tr-link-list { margin: 0; padding-left: 18px; }
 .tr-also { margin: 12px 0 4px; font: 600 13px var(--font-display); color: var(--ink-soft); }
 .tr-respect { padding: 10px 12px; background: var(--tr-sea-mist); border-radius: 4px; }
-.tr-verify-note { padding: 10px 12px; border: 1px solid var(--tr-sunset); border-radius: 4px; background: #fdf0e8; color: var(--ink); font: 14px/1.55 var(--font-display); }
+.tr-verify-note { padding: 10px 12px; border: 1px solid var(--tr-sunset); border-radius: var(--radius); background: var(--tr-verify-bg); color: var(--ink); font: 14px/1.55 var(--font-display); }
 .tr-source-list { padding-left: 18px; font: 13px/1.5 var(--font-display); }
 
 /* Island silhouette divider and food section */
@@ -113,7 +116,7 @@
 .tr-food-section { background-color: var(--tr-sand); background-image: radial-gradient(rgba(255, 255, 255, 0.7) 1.2px, transparent 1.4px); background-size: 18px 18px; }
 .tr-food-section .section-head h2 { color: var(--tr-bamboo); }
 .tr-food-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 20px; }
-.tr-food { display: flex; flex-direction: column; background: var(--paper); border: 1px solid #e6d6bd; border-radius: 8px; overflow: hidden; min-width: 0; scroll-margin-top: 24px; }
+.tr-food { display: flex; flex-direction: column; background: var(--paper); border: 1px solid var(--tr-sand-line); border-radius: var(--radius-lg); overflow: hidden; min-width: 0; scroll-margin-top: 24px; }
 .tr-food:target { outline: 3px solid var(--gold); }
 .tr-food-figure { margin: 0; }
 .tr-food-figure img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }

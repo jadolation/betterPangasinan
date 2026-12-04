@@ -20,10 +20,9 @@ test('snapshot cards link to real modules and use only a lightweight summary', a
   await page.goto('/');
   await expect(page.locator('[data-home-metric="budget"]')).toContainText(String(summary.transparency.budget_2027_records));
   await expect(page.locator('[data-home-metric="historical"]')).toContainText(summary.transparency.historical_programs.toLocaleString('en-PH'));
-  await expect(page.locator('[data-home-metric="finances"]')).toContainText('reported budget observations');
   await expect(page.locator('[data-home-services-status]')).toContainText('not yet populated');
   for (const [id, routes] of [
-    ['transparency-snapshot', ['national-budget.html', 'historical-budget.html', 'budget-hearings.html', 'finances.html']],
+    ['transparency-snapshot', ['national-budget.html', 'historical-budget.html']],
     ['government-snapshot', ['government.html', 'hospitals.html', 'services.html', 'lgus.html']],
   ]) for (const route of routes) {
     await expect(page.locator(`#${id} a[href="${route}"]`).first()).toBeVisible();
@@ -46,8 +45,7 @@ test('unknown counts stay hidden while successful zero query results remain vali
     transparency: { budget_2027_records: null, historical_programs: null, hearing_topics: 0, local_finance_records: 0, local_budget_observations: null },
     government: { local_governments: 48, service_records: 0 } } }));
   await page.goto('/');
-  await expect(page.locator('[data-home-metric="hearings"]')).toContainText('0');
-  for (const key of ['budget', 'historical', 'finances']) await expect(page.locator(`[data-home-metric="${key}"]`)).toBeHidden();
+   for (const key of ['budget', 'historical']) await expect(page.locator(`[data-home-metric="${key}"]`)).toBeHidden();
 });
 
 test('snapshot links have visible keyboard focus without raw source dumps', async ({ page }) => {

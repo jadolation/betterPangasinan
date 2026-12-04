@@ -1,7 +1,7 @@
 // Old province-wide bookmarks lead residents back to their unified local profile.
 (() => {
   'use strict';
-  const sections = { 'finances.html': ['finances', 'finances'], 'projects.html': ['projects', 'projects'], 'services.html': ['government', 'services'], 'legislation.html': ['sources', 'source references'], 'procurement.html': ['projects', 'project records'] };
+  const sections = { 'projects.html': ['projects', 'projects'], 'services.html': ['government', 'services'], 'legislation.html': ['sources', 'source references'], 'procurement.html': ['projects', 'project records'] };
   const current = sections[location.pathname.split('/').pop()];
   const id = new URLSearchParams(location.search).get('lgu');
   if (!current || !id) return;

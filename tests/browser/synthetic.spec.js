@@ -65,21 +65,6 @@ test('every synthetic LGU identifier renders its own profile and source', async 
   }
 });
 
-test('synthetic finance selects 2026 appropriation and totals exactly 300.75', async ({ page }) => {
-  await intercept(page);
-  await openData(page, '/finances.html');
-  await expect(page.locator('[data-module] tbody tr')).toHaveCount(2);
-  await expect(page.locator('[data-module] [data-results]')).toContainText('No combined total');
-  await page.locator('[data-module] select[name="year"]').selectOption('2026');
-  await page.locator('[data-module] select[name="amount_type"]').selectOption('appropriation');
-  await expect(page.locator('[data-module] [data-results]')).toContainText('Total for this selection: 300.75 PHP (PHP).');
-  await expect(page.locator('[data-module] tbody tr')).toHaveCount(2);
-  await expect(page.locator('meter')).toHaveCount(2);
-  await openData(page, '/finances.html?lgu=mock-lgu-a');
-  await expect(page.locator('[data-module] tbody tr')).toHaveCount(1);
-  await expect(page.locator('[data-module] tbody')).toContainText('100.25');
-});
-
 test('project registry links to detail, procurement and contract records', async ({ page }) => {
   await intercept(page);
   await openData(page, '/projects.html');
@@ -134,7 +119,7 @@ test('production mode rejects every private synthetic collection and profile', a
   await expect(page.locator('#lgu-results article')).toHaveCount(0);
   await openData(page, '/lgu.html?id=mock-lgu-a');
   await expect(page.locator('#profile-content')).toBeHidden();
-  for (const name of ['finances', 'projects', 'procurement', 'legislation', 'services', 'map', 'project']) {
+  for (const name of ['projects', 'procurement', 'legislation', 'services', 'map', 'project']) {
     await openData(page, `/${name}.html?id=mock-project`);
     await expect(page.locator('[data-module] [data-results] article, [data-module] [data-results] tbody tr, [data-module] meter')).toHaveCount(0);
     await expect(page.locator('[data-module] [data-results]')).not.toContainText('Synthetic');

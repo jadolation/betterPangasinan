@@ -89,7 +89,8 @@ test('profile anchors preserve identity and stay below sticky navigation', async
     await expect(page.locator(`[data-local-section-nav] a[href="#${section}"]`)).toHaveAttribute('aria-current', 'location');
     const rect = await page.locator(`#${section}`).boundingBox();
     const nav = await page.locator('[data-local-section-nav]').boundingBox();
-    expect(rect.y).toBeGreaterThanOrEqual(nav.y + nav.height - 2);
+    const rail = await page.locator('[data-local-section-nav]').evaluate(node => getComputedStyle(node).flexDirection === 'column');
+    expect(rect.y).toBeGreaterThanOrEqual((rail ? nav.y : nav.y + nav.height) - 2);
   }
   await page.goBack();
   await expect(page).toHaveURL(/#sources$/);
@@ -100,11 +101,6 @@ test('unknown identity never falls back to another LGU', async ({ page }) => {
   await page.goto('/lgu.html?id=unknown-lgu');
   await expect(page.locator('#profile-status')).toContainText('not available');
   await expect(page.locator('#profile-content')).toBeHidden();
-});
-
-test('legacy finance bookmark points prominently to the same profile section', async ({ page }) => {
-  await page.goto(`/finances.html?lgu=${dagupan}`);
-  await expect(page.locator('#lgu-profile-shortcut a')).toHaveAttribute('href', `lgu.html?id=${dagupan}#finances`);
 });
 
 for (const width of [320, 375, 430, 768, 1024, 1440]) {

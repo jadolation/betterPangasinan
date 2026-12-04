@@ -18,12 +18,13 @@ document.addEventListener('DOMContentLoaded', function () {
     if (target === here) anchor.setAttribute('aria-current', 'page');
     else if ((['lgu.html', 'municipality-map.html', 'statistics.html', 'history.html'].includes(here) && target === 'lgus.html') ||
       (['hospitals.html', 'services.html'].includes(here) && target === 'government.html') ||
-      (['national-budget.html', 'historical-budget.html', 'budget-context.html', 'budget-hearings.html', 'projects.html', 'finances.html', 'procurement.html', 'project.html', 'map.html', 'legislation.html'].includes(here) && target === 'transparency.html')) anchor.setAttribute('aria-current', 'location');
+      (['national-budget.html', 'historical-budget.html', 'projects.html', 'procurement.html', 'project.html', 'map.html', 'legislation.html'].includes(here) && target === 'transparency.html')) anchor.setAttribute('aria-current', 'location');
   });
   // Profiles have their own controller; the directory never assembles a profile.
-  var form = document.querySelector('#lgu-search');
-  if (!form) return;
-  function element(tag, text, className) { var node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
+   var form = document.querySelector('#lgu-search');
+   if (!form) return;
+   function element(tag, text, className) { var node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
+   function lguIcon(classification) { var icon = element('span', undefined, 'lgu-card-icon'); icon.setAttribute('aria-hidden', 'true'); icon.innerHTML = classification === 'city' ? '<svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12H4Z"/><path d="M8 20v-6h8v6M8 10h.01M12 10h.01M16 10h.01"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v10M9 10v10M15 10v10M19 10v10M3 20h18M4 10l8-6 8 6"/></svg>'; return icon; }
   Promise.all([
     fetch('data/public.json').then(function (response) { if (!response.ok) throw new Error('Unavailable'); return response.json(); }),
     fetch('locales/en.json').then(function (response) { return response.ok ? response.json() : {}; }).catch(function () { return {}; })
@@ -40,8 +41,8 @@ document.addEventListener('DOMContentLoaded', function () {
       var filtered = records.filter(function (record) { return record.name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase()) && (!type.value || record.classification === type.value); });
       var results = document.querySelector('#lgu-results'); results.replaceChildren();
       filtered.slice(0, limit).forEach(function (record) {
-        var card = element('article', undefined, 'card lgu-directory-card');
-        card.append(element('span', record.classification === 'city' ? 'City' : 'Municipality', 'badge'), element('h2', record.name));
+         var card = element('article', undefined, 'card lgu-directory-card');
+         var heading = element('div', undefined, 'lgu-card-heading'); heading.append(lguIcon(record.classification), element('span', record.classification === 'city' ? 'City' : 'Municipality', 'badge')); card.append(heading, element('h2', record.name));
         card.append(element('p', record.population == null ? 'Population not supplied' : Number(record.population).toLocaleString('en-PH') + ' people / ' + (record.population_reference_date || record.reporting_period || 'reference not supplied').slice(0, 4)));
         var link = element('a', 'View profile', 'card-link'); link.href = 'lgu.html?id=' + encodeURIComponent(record.id); card.append(link);
         var details = element('details'); details.append(element('summary', 'Source and geographic code'));

@@ -1,9 +1,9 @@
 const { test, expect } = require('./tile-fixture');
 
-const labels = ['Overview', '2027 Projects', 'Project Locations', 'Historical Budgets', 'Offices & Districts', 'Context', 'Hearings', 'Local Finances', 'About'];
+const labels = ['Overview', '2027 Projects', 'Project Locations', 'Historical Budgets'];
 
 test('canonical section navigation is outside main on designated pages only', async ({ page }) => {
-  for (const path of ['transparency', 'national-budget', 'historical-budget', 'budget-context', 'budget-hearings', 'finances', 'methodology', 'projects', 'procurement', 'legislation', 'map']) {
+  for (const path of ['transparency', 'national-budget', 'historical-budget', 'methodology', 'projects', 'procurement', 'legislation', 'map']) {
     await page.goto(`/${path}.html`);
     const nav = page.getByRole('navigation', { name: 'Transparency sections', exact: true });
     await expect(nav).toHaveCount(1);
@@ -20,29 +20,13 @@ test('national budget hash navigation exposes one correct current location', asy
   await page.goto('/national-budget.html');
   const current = page.locator('[data-section-nav] [aria-current]');
   await expect(current).toHaveText('2027 Projects');
-  for (const [hash, label] of [['offices', 'Offices & Districts'], ['about-data', 'About'], ['unknown-section', '2027 Projects'], ['projects', '2027 Projects']]) {
+  for (const [hash, label] of [['unknown-section', '2027 Projects'], ['projects', '2027 Projects']]) {
     await page.evaluate(value => { location.hash = value; }, hash);
     await expect(current).toHaveCount(1);
     await expect(current).toHaveText(label);
     await expect(current).toHaveAttribute('aria-current', 'location');
   }
-  await expect(page.locator('[data-section-item="about"]')).toHaveAttribute('href', 'methodology.html#national-budget-methodology');
-});
-
-test('same-module links preserve query filters without reloading publication files', async ({ page }) => {
-  let requests = 0;
-  page.on('request', request => {
-    if (/\/data\/national-budget\/2027\/[^/]+\.json$/.test(request.url())) requests++;
-  });
-  await page.goto('/national-budget.html?q=road#projects');
-  await expect.poll(() => requests).toBe(5);
-  await page.locator('[data-section-item="offices"]').click();
-  await expect(page).toHaveURL(/\?q=road#offices$/);
-  await page.locator('[data-section-item="projects"]').click();
-  await expect(page).toHaveURL(/\?q=road#projects$/);
-  await page.goBack();
-  await expect(page).toHaveURL(/\?q=road#offices$/);
-  expect(requests).toBe(5);
+  await expect(page.locator('[data-section-item="about"]')).toHaveCount(0);
 });
 
 for (const width of [320, 375, 768, 1440]) {
