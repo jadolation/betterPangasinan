@@ -52,7 +52,9 @@
 .pl-layer-toolbar label { display: grid; gap: 6px; }
 .pl-layer-toolbar select { min-height: 44px; padding: 8px; border: 1px solid var(--line); font: inherit; background: var(--paper); }
 .pl-layer-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px 18px; }
-.pl-layer-options label { display: flex; align-items: center; min-height: 44px; }
+.pl-layer-options label { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.pl-layer-options input, .pl-check input { appearance: none; width: 18px; min-width: 18px; height: 18px; min-height: 18px; margin: 0; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--paper); }
+.pl-layer-options input:checked, .pl-check input:checked { border-color: var(--blue-bright); background: var(--blue-bright); box-shadow: inset 0 0 0 3px var(--paper); }
 .pl-budget-pair { display: grid; grid-template-columns: 1fr; margin-block: 16px; padding: 14px; background: var(--bg); border: 1px solid var(--line); }
 .pl-budget-pair dt { color: var(--ink-soft); font-size: 12px; }
 .pl-budget-pair dd { margin: 2px 0 12px; color: var(--blue-deep); font-weight: 600; font-size: 19px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -86,3 +88,25 @@
 @media (max-width: 850px) { .pl-map-layout { grid-template-columns: minmax(0,1fr); } #pl-detail { position: static; max-height: none; } .pl-filters { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 560px) { .pl-filters, #pl-list { grid-template-columns: minmax(0,1fr); } #pl-map { height: 26rem; } .pl-summary { gap: 8px; } .pl-summary > div { min-height: 98px; padding: 14px; } .pl-summary-icon { margin-bottom: 8px; } .pl-summary span { font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .pl-card { transition: none; } .pl-card:hover, .pl-card:focus-within { transform: none; } }
+
+.legacy-geography { border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); overflow: hidden; }
+.legacy-geography > summary { display: flex; align-items: center; gap: 8px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--bg); font-weight: 700; }
+.legacy-geography > [data-module] { padding: 24px; }
+.legacy-inline-icon { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; vertical-align: -4px; }
+.legacy-heading, .legacy-text-heading { display: flex; align-items: center; gap: 12px; }
+.legacy-heading-icon { flex: 0 0 42px; width: 42px; height: 42px; padding: 9px; border-radius: var(--radius-md); background: var(--blue-soft); color: var(--blue-deep); fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.legacy-kicker { display: block; color: var(--ink-soft); font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.legacy-heading h2, .legacy-text-heading h2 { margin: 3px 0 0; }
+.legacy-geography form { margin: 24px 0 18px; }
+.legacy-geography fieldset { margin: 0; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); }
+.legacy-geography legend { display: flex; align-items: center; gap: 7px; padding: 0 7px; color: var(--blue-deep); font-weight: 700; }
+.legacy-layer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.legacy-layer-grid label { display: flex; align-items: center; gap: 9px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); color: var(--ink); font-size: 13px; }
+.legacy-layer-grid input { appearance: none; width: 18px; min-width: 18px; height: 18px; min-height: 18px; margin: 0; border: 1px solid var(--line-strong); border-radius: 3px; background: var(--paper); }
+.legacy-empty { display: flex; align-items: center; gap: 14px; margin: 18px 0 26px; padding: 16px; border-left: 3px solid var(--blue-bright); background: var(--blue-soft); color: var(--ink-soft); }
+.legacy-empty p { margin: 0; }
+.legacy-empty-icon { flex: 0 0 24px; width: 24px; height: 24px; fill: none; stroke: var(--blue-deep); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.legacy-text-heading { margin-top: 22px; color: var(--blue-deep); }
+.legacy-text-heading h2 { font-size: 1.3rem; }
+.legacy-footnote { margin: 22px 0 0; color: var(--ink-soft); font-size: 12px; }
+@media (max-width: 560px) { .legacy-geography > [data-module] { padding: 18px; } .legacy-layer-grid { grid-template-columns: 1fr; } }

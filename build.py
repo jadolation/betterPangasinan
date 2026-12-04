@@ -180,7 +180,6 @@ SECTION_NAV_ITEMS = (
     ("projects", "2027 Projects", "national-budget.html"),
     ("locations", "Project Locations", "map.html"),
     ("historical", "Historical Budgets", "historical-budget.html"),
-    ("about", "About", "methodology.html#national-budget-methodology"),
 )
 
 

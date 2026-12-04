@@ -1,6 +1,6 @@
 const { test, expect } = require('./tile-fixture');
 
-const labels = ['Overview', '2027 Projects', 'Project Locations', 'Historical Budgets', 'About'];
+const labels = ['Overview', '2027 Projects', 'Project Locations', 'Historical Budgets'];
 
 test('canonical section navigation is outside main on designated pages only', async ({ page }) => {
   for (const path of ['transparency', 'national-budget', 'historical-budget', 'methodology', 'projects', 'procurement', 'legislation', 'map']) {
@@ -20,13 +20,13 @@ test('national budget hash navigation exposes one correct current location', asy
   await page.goto('/national-budget.html');
   const current = page.locator('[data-section-nav] [aria-current]');
   await expect(current).toHaveText('2027 Projects');
-  for (const [hash, label] of [['about-data', 'About'], ['unknown-section', '2027 Projects'], ['projects', '2027 Projects']]) {
+  for (const [hash, label] of [['unknown-section', '2027 Projects'], ['projects', '2027 Projects']]) {
     await page.evaluate(value => { location.hash = value; }, hash);
     await expect(current).toHaveCount(1);
     await expect(current).toHaveText(label);
     await expect(current).toHaveAttribute('aria-current', 'location');
   }
-  await expect(page.locator('[data-section-item="about"]')).toHaveAttribute('href', 'methodology.html#national-budget-methodology');
+  await expect(page.locator('[data-section-item="about"]')).toHaveCount(0);
 });
 
 for (const width of [320, 375, 768, 1440]) {
