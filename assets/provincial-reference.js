@@ -11,6 +11,7 @@
     if (parent) parent.append(el);
     return el;
   };
+  const prIcon = () => { const icon = node('svg'); icon.className = 'pr-inline-icon'; icon.setAttribute('viewBox', '0 0 24 24'); icon.setAttribute('aria-hidden', 'true'); icon.setAttribute('fill', 'none'); icon.innerHTML = '<path fill="#01407f" d="M4 19h16v2H4zM6 13h3v5H6zM10 8h3v10h-3zM14 11h3v7h-3zM18 5h2v13h-2z"/>'; return icon; };
   const link = (url, label, parent) => {
     if (!/^https:\/\//.test(url)) return;
     const a = node('a', label, parent); a.href = url;
@@ -47,7 +48,7 @@
         sections.push([lguCollection, data.lgu_registry_2024]);
         const trend = data.statistics.filter(r => r.indicator === 'Total population' && ['2010','2015','2020','2024'].includes(r.reference_period)).sort((a,b) => a.reference_period.localeCompare(b.reference_period));
         const region = root.querySelector('[data-trend]');
-        node('h2', 'Provincial population census trend', region);
+         const trendHeading = node('h2', undefined, region); trendHeading.append(prIcon(), document.createTextNode('Provincial population census trend'));
         node('p', 'Province-wide context, not an individual LGU trend. PSA research observations, persons. Collection: 2026-10-31; this is not a 2026 population estimate.', region);
         const table = node('table', undefined, region);
         node('caption', 'Population trend: accessible chart data', table);
@@ -207,19 +208,19 @@
              const article=node('article',undefined,section); article.className='pr-record';
              if (row.indicator) {
                article.classList.add('pr-statistic');
-               node('h3', row.indicator, article);
+                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; heading.append(prIcon()); node('h3', row.indicator, heading);
                const value = node('p', undefined, article); value.className = 'pr-stat-value';
                node('strong', typeof row.value === 'number' ? row.value.toLocaleString('en-US') : showValue(row.value), value);
                node('span', row.unit, value);
                node('p', `${row.reference_period} / ${row.geography}`, article).className = 'pr-period';
              } else if (row.institution) {
-               node('h3', row.institution, article);
+                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; heading.append(prIcon()); node('h3', row.institution, heading);
                node('p', 'Directory-listed; currentness not established', article).className = 'pr-label';
                if (row.chief_listed) node('p', `Directory-listed head: ${row.chief_listed}`, article);
                if (row.public_contact) contactLinks(row.public_contact, node('p', undefined, article));
              } else if (row.name_and_office) {
                const split = row.name_and_office.match(/^(.*?)\s+(Provincial Governor|Provincial Administrator|Chief Administrative Officer|Provincial Legal Officer)(.*)$/);
-               node('h3', split ? split[2] : row.name_and_office, article);
+                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; heading.append(prIcon()); node('h3', split ? split[2] : row.name_and_office, heading);
                if (split) node('p', split[1], article);
                node('p', 'Directory-listed; current term unknown', article).className = 'pr-label';
                contactLinks(row.public_contact, node('p', undefined, article));
@@ -227,7 +228,7 @@
              } else if (row.text) {
                node('p', row.text, article).className = 'pr-excerpt';
              } else {
-               node('h3', row.title || row.name || row.indicator || row.source_id || row.id || row.category, article);
+                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; heading.append(prIcon()); node('h3', row.title || row.name || row.indicator || row.source_id || row.id || row.category, heading);
                const description = row.summary || row.description || row.gap || row.notes;
                if (description) node('p', showValue(description), article);
              }

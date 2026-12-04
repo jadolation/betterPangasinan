@@ -43,19 +43,18 @@
 
 
 <main id="main-content" tabindex="-1">
-<link rel="stylesheet" href="assets/provincial-reference.css">
+<link rel="stylesheet" href="assets/provincial-reference.css?v=2">
 <div class="explore-bar"><div class="wrap"><nav class="explore-links" aria-label="Explore Pangasinan"><a href="lgus.html">LGU directory</a><a href="municipality-map.html">Municipality map</a><a href="statistics.html" aria-current="page">Population and statistics</a><a href="history.html">History and culture</a><a href="tourism.html">Tourism</a></nav></div></div>
 <section class="page-hero"><div class="wrap"><span class="eyebrow">Read the period, not just the number</span><h1>Statistics</h1><p class="lede">Compare provincial population, economy, agriculture and fisheries observations with their original units and reporting periods. Explore the census trend or compare all 48 LGUs, with source notes available for every value.</p></div></section>
 <section class="section provincial-reference" data-reference="statistics"><div class="wrap">
-<nav class="pr-nav" aria-label="Provincial reference"><a href="government.html">Government</a><a href="hospitals.html">Hospitals and emergency</a><a href="history.html">History and culture</a></nav>
-<aside class="pr-note">Read each observation's period and unit: GDP is not government revenue, and missing values are not zero.</aside>
-<details class="pr-details"><summary>Research dates and publication review</summary><p>Supplied research was collected 2026-10-31 and reviewed for publication by the user, not independently verified against every underlying source. Census dates and original notes are retained. Collection dates are not census dates or a current-year estimate.</p></details>
+<aside class="pr-note"><svg class="pr-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2 21h20L12 3Z"/><path d="M12 9v5M12 18h.01"/></svg><span>Read each observation's period and unit: GDP is not government revenue, and missing values are not zero.</span></aside>
+<details class="pr-details"><summary><svg class="pr-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16H6zM9 8h6M9 12h6M9 16h4"/></svg>Research dates and publication review</summary><p>Supplied research was collected 2026-10-31 and reviewed for publication by the user, not independently verified against every underlying source. Census dates and original notes are retained. Collection dates are not census dates or a current-year estimate.</p></details>
 <div data-trend></div>
 <div data-lgu-scope role="status"></div>
-<form role="search"><label>Search statistics<input type="search" name="q" placeholder="Indicator, unit, period or source"></label><label>Collection<select name="collection"><option value="">All collections</option></select></label><button class="btn" type="submit">Search</button><button class="btn btn-outline" type="reset">Clear</button></form>
+<form class="pr-filter-panel" role="search"><div class="pr-filter-heading"><svg class="pr-inline-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="12" cy="18" r="2"/></svg><h2>Find an observation</h2></div><label>Search statistics<input type="search" name="q" placeholder="Indicator, unit, period or source"></label><label>Collection<select name="collection"><option value="">All collections</option></select></label><button class="btn" type="submit">Search</button><button class="btn btn-outline" type="reset">Clear</button></form>
 <p data-status role="status" aria-live="polite">Loading source-backed statistics.</p><div data-results></div>
 <noscript><p>Interactive search requires JavaScript. <a href="data/provincial-reference.json">Read all observations and source notes as JSON.</a></p></noscript>
-</div></section><script src="assets/provincial-reference.js" defer></script>
+</div></section><script src="assets/provincial-reference.js?v=2" defer></script>
 </main>
 
 <footer class="site-footer">
