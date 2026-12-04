@@ -814,6 +814,21 @@ th { font-family: var(--font-display); color: var(--blue-deep); }
 dt { font: 700 14px var(--font-display); color: var(--blue-deep); margin-top: 16px; }
 dd { margin: 4px 0 0; color: var(--ink-soft); }
 .map-shell, #province-map, #map { min-height: 350px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-muted); }
+.about-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.about-card { padding: 22px; border: 1px solid var(--line); border-top: 3px solid var(--blue-deep); border-radius: var(--radius); background: var(--paper); }
+.about-card-icon { display: block; width: 40px; height: 40px; margin-bottom: 16px; padding: 8px; border-radius: var(--radius-md); background: var(--blue-soft); color: var(--blue-deep); fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.about-card h3, .about-step h3 { margin: 0 0 8px; color: var(--blue-deep); }
+.about-card p, .about-step p { color: var(--ink-soft); }
+.about-card a { display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; font-weight: 700; }
+.about-steps { display: grid; gap: 0; margin-top: 24px; border-top: 1px solid var(--line); }
+.about-step { display: grid; grid-template-columns: 64px 1fr; gap: 18px; padding: 20px 0; border-bottom: 1px solid var(--line); }
+.about-step-number { color: var(--gold-ink); font: 700 16px var(--font-display); letter-spacing: .06em; }
+.about-step p { margin: 0; }
+.about-boundaries { display: grid; gap: 16px; }
+.about-boundary-card { display: grid; grid-template-columns: 48px 1fr; gap: 16px; padding: 22px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.about-boundary-card .about-card-icon { margin: 0; }
+.about-boundary-card h2 { margin: 4px 0 8px; font-size: 24px; }
+@media (max-width: 760px) { .about-grid { grid-template-columns: 1fr; } .about-boundary-card { grid-template-columns: 40px 1fr; padding: 18px; } }
 .module-nav { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 30px; }
 [data-filters] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); align-items: end; gap: 18px; background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--gold); padding: 24px; margin: 24px 0; }
 [data-filters] label { margin: 0; }
