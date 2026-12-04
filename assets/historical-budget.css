@@ -7,7 +7,7 @@
 .hb .hb-note{border-left:4px solid var(--gold,#fbc711);background:var(--gold-soft,#fdf1cd);padding:.8rem 1rem;font-size:.9rem;line-height:1.5}
 .hb form{display:flex;flex-wrap:wrap;gap:.75rem;align-items:end;margin:1.25rem 0}.hb label{display:grid;gap:.4rem;flex:1;min-width:170px}
 .hb input,.hb select,.hb button{font:inherit;padding:.65rem;border:1px solid var(--ink-soft,#4b5b6b);border-radius:4px;background:var(--paper,#fff);color:var(--ink,#13202c)}
-.hb button{cursor:pointer}.hb :focus-visible{outline:3px solid var(--gold-ink,#8a6400);outline-offset:3px}
+.hb button{cursor:pointer}.hb :focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
 .hb .hb-scroll{overflow:auto;margin:1rem 0}.hb table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.9rem}
 .hb th,.hb td{padding:.65rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line,#dbe3ec)}.hb th{background:var(--bg,#f3f6fa)}
 .hb caption{text-align:left;font-weight:600;padding:.7rem 0}.hb .hb-name{min-width:280px;max-width:560px}.hb .hb-amount{white-space:nowrap;text-align:right}

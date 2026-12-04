@@ -29,7 +29,7 @@ html { scroll-behavior: auto; }
 .nb-primary-filters { display: grid; grid-template-columns: 2fr 1fr 1.3fr 1fr; gap: 12px; }
 #nb-filters label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; min-width: 0; }
 #nb-filters input, #nb-filters select { width: 100%; min-width: 0; min-height: 44px; border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius); padding: 10px; color: var(--ink); font: inherit; font-size: 14px; }
-.national-budget :is(a, button, input, select, summary):focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 3px; }
+.national-budget :is(a, button, input, select, summary):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .nb-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 14px 0 10px; }
 .national-budget .btn { font-family: var(--font-display); min-height: 44px; font-size: 13px; padding: 10px 16px; }
 .nb-advanced { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; padding: 16px; margin: 14px 0; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); }

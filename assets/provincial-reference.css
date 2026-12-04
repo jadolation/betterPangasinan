@@ -33,5 +33,5 @@ article.pr-record{border:1px solid var(--line,#dbe3ec);border-top:3px solid var(
 .pr-pagination{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin:1.5rem auto;max-width:72rem;padding-inline:1rem}
 .pr-profile-link{margin:.5rem 0 1rem}.provincial-reference [hidden]{display:none!important}
 .finance-hero{padding-block:36px}.finance-observations{padding-block:32px}.finance-ledger{padding-top:0}.finance-ledger summary{cursor:pointer;min-height:44px;padding-block:12px;font-family:var(--font-display);color:var(--blue-deep)}
-.provincial-reference :focus-visible{outline:3px solid var(--gold-ink,#8a6400);outline-offset:3px}
+.provincial-reference :focus-visible{outline:3px solid var(--focus-ring);outline-offset:3px}
 @media(max-width:600px){.pr-collection{grid-template-columns:minmax(0,1fr)}.provincial-reference th,.provincial-reference td{padding:.4rem;font-size:.8rem}.pr-stat-value strong{font-size:1.7rem}}

@@ -15,7 +15,7 @@
 .pl-actions, .pl-pagination { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-block: 18px; }
 #project-locations button { min-height: 44px; padding: 10px 14px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--blue-deep); background: var(--paper); cursor: pointer; font: 14px var(--font-display); }
 #project-locations button:hover { border-color: var(--blue-deep); }
-#project-locations :is(button,a,input,select,summary):focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 3px; }
+#project-locations :is(button,a,input,select,summary):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 #project-locations button:disabled { opacity: .5; cursor: default; }
 .pl-map-layout { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 20px; align-items: start; }
 .pl-map-layout > div { min-width: 0; }

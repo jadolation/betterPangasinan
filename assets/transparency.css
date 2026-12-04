@@ -28,7 +28,7 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 8px 12px;
   font-family: var(--font-display);
   font-size: .85rem;
@@ -40,7 +40,7 @@
 .section-nav-links a[aria-current] {
   color: var(--blue-deep);
   border-bottom-color: var(--blue-deep);
-  background: var(--blue-soft, #e9eff7);
+  background: var(--blue-soft);
 }
 .section-nav-links a:focus-visible {
   outline: 3px solid var(--gold-ink);
@@ -68,7 +68,7 @@ html:not(.js) :is(.section-nav, [data-local-section-nav]) { position: static; }
 }
 .transparency .tp-nav { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 18px; }
 .transparency .tp-nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; font-weight: 600; }
-.transparency :is(a, button, input, select, summary):focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 3px; }
+.transparency :is(a, button, input, select, summary):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .transparency .tp-nav [aria-current] { text-decoration-color: var(--blue-deep); text-decoration-thickness: 2px; }
 .transparency .tp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; margin: 20px 0; }
 .transparency .tp-kpi { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
