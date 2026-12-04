@@ -27,6 +27,16 @@
 .pl-map-layout { display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr); gap: 20px; align-items: start; margin-top: 20px; }
 .pl-map-layout > div { min-width: 0; }
 #pl-map { height: clamp(500px,68vh,650px); max-width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); z-index: 0; box-shadow: 0 2px 0 rgba(1, 64, 127, .03); }
+.pl-map-icon { background: transparent; border: 0; }
+.pl-map-symbol { display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid #fff; border-radius: 9px; background: var(--blue-deep); color: #fff; box-shadow: 0 2px 6px rgba(1, 64, 127, .35); }
+.pl-map-symbol--end { background: var(--gold); color: var(--gold-ink); }
+.pl-map-symbol--warning { border-color: var(--pl-amber); }
+.pl-map-symbol svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.pl-map-symbol--fmr { background: #2c6e49; }
+.pl-map-symbol--hfep { background: var(--gold-ink); }
+.pl-map-symbol--nia { background: #167c80; }
+.pl-map-symbol--other { background: var(--brown-earth); }
+.pl-map-symbol--fmr.pl-map-symbol--end, .pl-map-symbol--hfep.pl-map-symbol--end, .pl-map-symbol--nia.pl-map-symbol--end, .pl-map-symbol--other.pl-map-symbol--end { background: var(--gold); color: var(--gold-ink); }
 .pl-cluster-marker { display: grid; place-items: center; width: 42px !important; height: 42px !important; border: 3px solid rgba(255, 255, 255, .85); border-radius: 50%; background: var(--blue-deep); color: #fff; box-shadow: 0 2px 8px rgba(1, 64, 127, .35); font: 700 13px/1 var(--font-display); }
 .pl-cluster-marker span { display: grid; place-items: center; width: 100%; height: 100%; }
 .pl-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; }

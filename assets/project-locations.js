@@ -249,7 +249,8 @@
       const geometry = f.geometry, prop = f.properties, p = projects.find(row => row.id === prop.project_id), group = layers.get(p.id);
       if (geometry.type === 'Point' ? !canPlot(geometry.coordinates) : geometry.coordinates.some(pair => !canPlot(pair))) { unsupported++; continue; }
       const warning = needsReview(p);
-      const layer = geometry.type === 'Point' ? L.circleMarker([geometry.coordinates[1], geometry.coordinates[0]], { radius: prop.endpoint === 'end' ? 5 : 7, color: warning ? '#976300' : '#01407F', fillColor: prop.endpoint === 'end' ? '#FBC711' : '#01407F', fillOpacity: .85, weight: warning ? 3 : 2, className: 'pl-map-endpoint' }) : L.polyline(geometry.coordinates.map(pair => [pair[1], pair[0]]), { color: warning ? '#976300' : '#01407F', dashArray: '6 6', weight: 2 });
+      const markerIcon = L.divIcon({ className: 'pl-map-icon', html: `<span class="pl-map-symbol pl-map-symbol--${projectIcon(p)}${prop.endpoint === 'end' ? ' pl-map-symbol--end' : ''}${warning ? ' pl-map-symbol--warning' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${iconPaths[projectIcon(p)]}</svg></span>`, iconSize: [32, 32], iconAnchor: [16, 16] });
+      const layer = geometry.type === 'Point' ? L.marker([geometry.coordinates[1], geometry.coordinates[0]], { icon: markerIcon, keyboard: true, className: 'pl-map-endpoint' }) : L.polyline(geometry.coordinates.map(pair => [pair[1], pair[0]]), { color: warning ? '#976300' : '#01407F', dashArray: '6 6', weight: 2 });
       const segment = p.segments.find(value => value.index === prop.segment_index);
       const description = geometry.type === 'Point' ? endpointLabel(segment, prop.endpoint === 'end' ? 'end' : 'start') : titleComparison(segment) ? 'unverified source-title coordinate comparison, not a bridge alignment' : 'published endpoint connection';
       const text = node('span', `${warning ? '[!] ' : ''}${statusLabel(p.display_status)}: ${p.title}: ${description}`);
