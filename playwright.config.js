@@ -19,7 +19,7 @@ module.exports = defineConfig({
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'python3 build.py && python3 -m http.server 8765 --bind 127.0.0.1 --directory public',
+    command: 'python build.py && python -m http.server 8765 --bind 127.0.0.1 --directory public',
     url: 'http://127.0.0.1:8765',
     reuseExistingServer: false,
     timeout: 60000,

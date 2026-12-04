@@ -106,7 +106,7 @@
   function renderFinances(model) {
     const target = byId('finances'); target.replaceChildren();
     const rows = [...model.finances.map(record => ({ record, kind: 'ledger' })), ...model.budgetObservations.map(record => ({ record, kind: 'observation' }))];
-    if (!rows.length) return empty(target, 'No local finance records are available in this collection.', 'finances.html', 'Explore the provincial finance collections');
+    if (!rows.length) return empty(target, 'No local finance records are available in this collection.');
     target.append(el('p', 'Reported budgets and financial records are shown separately, not added together. They are not proof of actual spending.', 'lgu-caption'));
     const wrap = el('div', undefined, 'lgu-table-wrap'), table = el('table');
     const caption = el('caption', 'Local financial records and reported budget observations'); caption.className = 'sr-only'; table.append(caption);
@@ -153,7 +153,7 @@
     } else target.append(el('p', 'No title matches are supplied in this profile bundle. This does not establish absence of projects.'));
     const query = model.lgu.name.replace(/^City of /i, '');
     const links = el('p');
-    for (const [label, url] of [['Search FY2027 proposals', `national-budget.html?q=${encodeURIComponent(query)}#projects`], ['Explore engineering offices', 'national-budget.html#offices'], ['Search historical program names', `historical-budget.html?q=${encodeURIComponent(query)}`]]) {
+    for (const [label, url] of [['Search FY2027 proposals', `national-budget.html?q=${encodeURIComponent(query)}#projects`], ['Search historical program names', `historical-budget.html?q=${encodeURIComponent(query)}`]]) {
       const a = el('a', label); a.href = url; links.append(a, document.createTextNode(' / '));
     }
     target.append(links);

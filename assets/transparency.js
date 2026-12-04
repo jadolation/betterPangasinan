@@ -82,14 +82,4 @@
     if (!Number.isSafeInteger(data.programs) || !Number.isSafeInteger(data.departments)) throw new Error('Invalid historical manifest');
     target.textContent = `${data.programs.toLocaleString('en-PH')} collected program families across ${data.departments} departments. ${data.complete === true ? 'Configured department queries are complete.' : 'Collection is partial.'} Name matching does not verify location.`;
   });
-  supplementary('tp-context-status', 'data/budget-context.json', (data, target) => {
-    if (!data.datasets || typeof data.datasets !== 'object') throw new Error('Invalid context');
-    const records = Object.values(data.datasets);
-    const available = records.filter(item => item && item.status === 200 && !item.error).length;
-    target.textContent = `${available} source responses available; ${records.length - available} unavailable responses remain explicitly labeled. No national or regional amount is assigned to Pangasinan.`;
-  });
-  supplementary('tp-hearings-status', 'data/budget-hearings.json', (data, target) => {
-    if (data.error || !Array.isArray(data.response?.data)) throw new Error('Invalid hearing response');
-    target.textContent = `${data.response.data.length} topic matches for the collected query. ${data.coverage?.complete ? 'Below the documented search cap.' : 'Coverage is limited.'} This is not evidence of funding approval.`;
-  });
 })();

@@ -102,11 +102,6 @@ test('unknown identity never falls back to another LGU', async ({ page }) => {
   await expect(page.locator('#profile-content')).toBeHidden();
 });
 
-test('legacy finance bookmark points prominently to the same profile section', async ({ page }) => {
-  await page.goto(`/finances.html?lgu=${dagupan}`);
-  await expect(page.locator('#lgu-profile-shortcut a')).toHaveAttribute('href', `lgu.html?id=${dagupan}#finances`);
-});
-
 for (const width of [320, 375, 430, 768, 1024, 1440]) {
   test(`unified profile remains usable at ${width}px`, async ({ page }, testInfo) => {
     await page.setViewportSize({ width, height: 950 });

@@ -1,7 +1,7 @@
 const { test, expect } = require('./tile-fixture');
 const { createHash } = require('node:crypto');
 
-const localData = () => Object.fromEntries(['finances', 'projects', 'procurements', 'contracts', 'geography', 'legislation', 'documents', 'services', 'statistics'].map(name => [name, []]));
+const localData = () => Object.fromEntries(['projects', 'procurements', 'contracts', 'geography', 'legislation', 'documents', 'services', 'statistics'].map(name => [name, []]));
 function publication(rows = [{ id: 'synthetic:one', publication_status: 'approved', snapshot_id: 'SYNTHETIC' }]) {
   const data = { projects: rows, offices: [], coverage: { complete: false }, sources: {} };
   data.manifest = {
@@ -28,9 +28,9 @@ test('landing derives budget availability and distinguishes empty local coverage
   await expect(page.locator('#tp-budget-provenance')).not.toHaveAttribute('open');
   await page.locator('#tp-budget-provenance summary').click();
   await expect(page.locator('#tp-budget-meta')).toBeVisible();
-  await expect(page.locator('[data-local][data-state="empty"]')).toHaveCount(7);
+  await expect(page.locator('[data-local][data-state="empty"]')).toHaveCount(6);
   await expect(page.locator('.nav-links a[aria-current="page"]')).toHaveText('Transparency');
-  for (const name of ['national-budget', 'projects', 'finances', 'procurement', 'map', 'legislation', 'services', 'statistics']) {
+  for (const name of ['national-budget', 'projects', 'procurement', 'map', 'legislation', 'services', 'statistics']) {
     await expect(page.locator(`main a[href="${name}.html"]`).first()).toBeVisible();
   }
   await expect(page.locator('.site-footer a[href="projects.html"]')).toBeVisible();
@@ -93,11 +93,10 @@ test('local failures are independent and malformed collections are not reported 
   await mock(page, { local });
   await page.goto('/transparency.html');
   await expect(page.locator('[data-local="projects"]')).toHaveAttribute('data-state', 'unavailable');
-  await expect(page.locator('[data-local="finances"]')).toHaveAttribute('data-state', 'empty');
   await expect(page.locator('#tp-budget-status')).toHaveAttribute('data-state', 'available');
   await page.route('**/data/public.json', route => route.fulfill({ status: 500, body: 'Unavailable' }));
   await page.reload();
-  await expect(page.locator('[data-local][data-state="unavailable"]')).toHaveCount(7);
+  await expect(page.locator('[data-local][data-state="unavailable"]')).toHaveCount(6);
   await expect(page.locator('#tp-budget-status')).toHaveAttribute('data-state', 'available');
 });
 

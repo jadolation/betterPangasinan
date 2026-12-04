@@ -10,7 +10,7 @@ for (const width of [375, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
-    expect(routes).toEqual(expect.arrayContaining(['transparency.html', 'national-budget.html', 'historical-budget.html', 'budget-context.html', 'budget-hearings.html']));
+    expect(routes).toEqual(expect.arrayContaining(['transparency.html', 'national-budget.html', 'historical-budget.html']));
     for (const route of routes) {
       await page.goto('/' + route);
       const hero = page.locator('.hero, .page-hero, .wave-hero').first();
@@ -37,7 +37,7 @@ for (const width of [375, 1440]) {
         expect(appearance.waveHeight, route).toBe('70px');
         await expect(hero.locator('.hero-divider')).toBeHidden();
       }
-      if (['index.html', 'lgus.html', 'national-budget.html', 'transparency.html', 'historical-budget.html', 'budget-context.html', 'budget-hearings.html'].includes(route)) {
+      if (['index.html', 'lgus.html', 'national-budget.html', 'transparency.html', 'historical-budget.html'].includes(route)) {
         await page.screenshot({ path: testInfo.outputPath(`hero-${route}-${width}.png`), fullPage: false });
       }
     }

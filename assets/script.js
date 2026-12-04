@@ -18,7 +18,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (target === here) anchor.setAttribute('aria-current', 'page');
     else if ((['lgu.html', 'municipality-map.html', 'statistics.html', 'history.html'].includes(here) && target === 'lgus.html') ||
       (['hospitals.html', 'services.html'].includes(here) && target === 'government.html') ||
-      (['national-budget.html', 'historical-budget.html', 'budget-context.html', 'budget-hearings.html', 'projects.html', 'finances.html', 'procurement.html', 'project.html', 'map.html', 'legislation.html'].includes(here) && target === 'transparency.html')) anchor.setAttribute('aria-current', 'location');
+      (['national-budget.html', 'historical-budget.html', 'projects.html', 'procurement.html', 'project.html', 'map.html', 'legislation.html'].includes(here) && target === 'transparency.html')) anchor.setAttribute('aria-current', 'location');
   });
   // Profiles have their own controller; the directory never assembles a profile.
   var form = document.querySelector('#lgu-search');

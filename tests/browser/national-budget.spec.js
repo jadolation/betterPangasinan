@@ -54,6 +54,7 @@ async function details(page, title = 'Synthetic comparison one') {
 }
 async function view(page, hash) {
   if (hash === 'about-data') await page.locator('a[href="#about-data"]:visible').first().click();
+  else if (hash === 'offices') await page.evaluate(() => { location.hash = 'offices'; });
   else await page.locator(`[data-section-nav] [data-section-item="${hash}"]`).click();
   await expect(page.locator(`#${hash}`)).toBeVisible();
 }
@@ -389,7 +390,7 @@ test('incomplete collection warning remains beside project controls and figures'
 test('Back restores query filters results and CSV after filters change between views', async ({ page }) => {
   await mock(page); await open(page);
   await page.locator('select[name="dataset"]').selectOption('dpwh');
-  await page.getByRole('navigation', { name: 'Transparency sections' }).getByRole('link', { name: 'Offices & Districts' }).click();
+  await view(page, 'offices');
   await page.getByRole('navigation', { name: 'Transparency sections' }).getByRole('link', { name: '2027 Projects' }).click();
   await page.locator('select[name="dataset"]').selectOption('fmr');
   await expect(page.locator('#nb-results tbody tr[data-record-id]')).toHaveCount(1);
@@ -545,7 +546,7 @@ test('hash views support Back and Forward without refetching five publication as
   await page.getByLabel('Search records').fill('two');
   await view(page, 'offices');
   await expect(page.locator('#projects')).toBeHidden();
-  await expect(page.locator('[data-section-nav] [data-section-item="offices"]')).toHaveAttribute('aria-current', 'location');
+  await expect(page.locator('[data-section-nav] [aria-current]')).toHaveCount(0);
   await view(page, 'about-data');
   await expect(page.locator('#offices')).toBeHidden();
   await expect(page.locator('#nb-coverage-summary')).toBeVisible();
@@ -557,7 +558,7 @@ test('hash views support Back and Forward without refetching five publication as
   await expect(page.getByLabel('Search records')).toHaveValue('two');
   await page.goForward();
   await expect(page.locator('#offices')).toBeVisible();
-  await expect(page.locator('[data-section-nav] [aria-current="location"]')).toHaveCount(1);
+  await expect(page.locator('[data-section-nav] [aria-current="location"]')).toHaveCount(0);
   expect(requests.sort()).toEqual(['coverage.json', 'manifest.json', 'offices.json', 'projects.json', 'sources.json']);
 });
 

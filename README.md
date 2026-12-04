@@ -144,8 +144,6 @@ Available routes:
   amounts, department/query/year filters, chart/table and filtered CSV. All 38
   province-name department queries completed; optional individual LGU query
   batches remain available, not claimed as already collected.
-- `budget-context.html`, `budget-hearings.html`: distinct national/regional NEP
-  context, budget-cycle scope and three machine-transcript topic matches.
 - `government.html`, `hospitals.html`, `history.html`, `statistics.html`: original
   research observations and official-page captures, preserving source periods,
   unknown currentness, qualifications and source links. Finance, legislation and

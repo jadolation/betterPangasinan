@@ -16,9 +16,6 @@
     const info = data.transparency;
     metric('budget', info.budget_2027_records, 'published comparisons');
     metric('historical', info.historical_programs, 'program families');
-    metric('hearings', info.hearing_topics, 'published topic matches');
-    if (count(info.local_finance_records) && info.local_finance_records > 0) metric('finances', info.local_finance_records, 'structured ledger records');
-    else if (count(info.local_budget_observations) && info.local_budget_observations > 0) metric('finances', info.local_budget_observations, 'reported budget observations');
     metric('lgus', data.government.local_governments, 'local profiles');
     if (data.government.service_records === 0) document.querySelector('[data-home-services-status]').textContent = 'Portal registry not yet populated.';
     else metric('services', data.government.service_records, 'published service records');
