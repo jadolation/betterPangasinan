@@ -66,6 +66,14 @@ def cmd_budget_review(args):
     return export_review(args.target), 0
 
 
+def cmd_lgu_review(args):
+    from .enrichment import export_review
+    try:
+        return export_review(resolve_run(args.run), args.target), 0
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return {'review_status': 'failed', 'error': str(error)}, 1
+
+
 def cmd_runs(args):
     from .verify import staleness
     rows = []
@@ -104,6 +112,10 @@ def main(argv):
     p = sub.add_parser('budget-review', help='read-only FY2027 review export of the approved snapshot')
     p.add_argument('--target', help='fresh directory under data/staging/web-crawler (default: timestamped)')
     p.set_defaults(func=cmd_budget_review)
+    p = sub.add_parser('lgu-review', help='offline LGU enrichment and coverage review; never publishes')
+    p.add_argument('run', help='saved built run ID or path')
+    p.add_argument('--target', help='fresh directory under data/staging/web-crawler')
+    p.set_defaults(func=cmd_lgu_review)
     sub.add_parser('runs', help='list runs').set_defaults(func=cmd_runs)
     args = parser.parse_args(argv)
     result, code = args.func(args)

@@ -253,6 +253,13 @@
         ['Local statistics', String(model.statistics.length), 'Published observations, not summed'],
       ]) { const glyph = label === 'Population' ? 'population' : label === 'Barangays' ? 'barangays' : label === 'LGU type' ? 'type' : 'statistics'; const card = el('div', undefined, 'lgu-kpi'); card.append(icon(glyph, 'lgu-kpi-icon'), el('span', label), el('strong', value), el('small', note)); byId('kpis').append(card); }
       byId('overview').append(el('p', `${lgu.name} / ${lgu.classification || 'classification not supplied'}.`), el('p', lgu.population_reference_date ? `Population reference: ${lgu.population_reference_date}. Administrative listing: ${lgu.psgc_release || 'not supplied'}.` : 'Reference dates are not yet collected.', 'lgu-caption'));
+      if (lgu.publication_status === 'approved' && lgu.is_mock === false) {
+        const provenance = el('details'); provenance.append(el('summary', 'Published registry context'));
+        for (const [label, value] of [['PSGC', lgu.psgc], ['PSGC release', lgu.psgc_release], ['Population reference date', lgu.population_reference_date], ['Review context', lgu.description]]) {
+          if (value != null && value !== '') provenance.append(el('p', `${label}: ${value}`));
+        }
+        provenance.append(evidence(lgu, model)); byId('overview').append(provenance);
+      }
       if (lgu.psgc) { const a = el('a', 'Open the full municipality map'); a.href = `municipality-map.html?psgc=${encodeURIComponent(lgu.psgc)}`; const p = el('p'); p.append(a); byId('overview').append(p); }
       json('data/tourism.json', true).then(tourism => {
         const count = Array.isArray(tourism?.attractions) ? tourism.attractions.filter(row => row.lgu_id === lgu.id).length : 0;
