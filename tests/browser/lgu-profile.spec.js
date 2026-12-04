@@ -89,7 +89,8 @@ test('profile anchors preserve identity and stay below sticky navigation', async
     await expect(page.locator(`[data-local-section-nav] a[href="#${section}"]`)).toHaveAttribute('aria-current', 'location');
     const rect = await page.locator(`#${section}`).boundingBox();
     const nav = await page.locator('[data-local-section-nav]').boundingBox();
-    expect(rect.y).toBeGreaterThanOrEqual(nav.y + nav.height - 2);
+    const rail = await page.locator('[data-local-section-nav]').evaluate(node => getComputedStyle(node).flexDirection === 'column');
+    expect(rect.y).toBeGreaterThanOrEqual((rail ? nav.y : nav.y + nav.height) - 2);
   }
   await page.goBack();
   await expect(page).toHaveURL(/#sources$/);

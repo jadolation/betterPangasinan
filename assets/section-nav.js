@@ -4,8 +4,10 @@
   const header = document.querySelector('.site-header');
   const nav = document.querySelector('[data-section-nav]');
   const localNav = document.querySelector('[data-local-section-nav]');
+  const exploreBar = document.querySelector('.explore-bar');
   const measure = () => {
     root.style.setProperty('--site-header-height', `${header?.getBoundingClientRect().height || 0}px`);
+    root.style.setProperty('--explore-bar-height', `${exploreBar?.getBoundingClientRect().height || 0}px`);
     root.style.setProperty('--section-nav-height', `${nav?.getBoundingClientRect().height || localNav?.getBoundingClientRect().height || 0}px`);
     root.classList.add('section-nav-ready');
   };
@@ -13,7 +15,7 @@
   if ('ResizeObserver' in window) {
     const observer = new ResizeObserver(measure);
     // Sticky offsets include padding and borders, not just the content box.
-    [header, nav, localNav].filter(Boolean).forEach(node => observer.observe(node, { box: 'border-box' }));
+    [header, exploreBar, nav, localNav].filter(Boolean).forEach(node => observer.observe(node, { box: 'border-box' }));
   }
   window.addEventListener('resize', measure);
   document.fonts?.ready.then(measure);

@@ -5,6 +5,13 @@
   if (!host) return;
   const byId = name => document.getElementById(`profile-${name}`);
   const el = (tag, value, className) => { const node = document.createElement(tag); if (value !== undefined) node.textContent = value; if (className) node.className = className; return node; };
+  const iconPaths = {
+    population: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 5a3 3 0 0 1 0 6M17 14c2.3.7 4 2.9 4 6"/>',
+    barangays: '<path d="M4 20V8l8-5 8 5v12H4Z"/><path d="M8 20v-6h8v6M8 10h.01M12 10h.01M16 10h.01"/>',
+    type: '<path d="M3 10h18M5 10v10M9 10v10M15 10v10M19 10v10M3 20h18M4 10l8-6 8 6"/>',
+    statistics: '<path d="M4 19h16M6 17v-5M10 17V7M14 17v-3M18 17V4"/>'
+  };
+  const icon = (name, className) => { const wrapper = el('span', undefined, className); wrapper.setAttribute('aria-hidden', 'true'); wrapper.innerHTML = `<svg viewBox="0 0 24 24">${iconPaths[name] || iconPaths.statistics}</svg>`; return wrapper; };
   const number = value => value == null ? 'Not available' : typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString('en-PH') : String(value);
   const money = value => value == null ? 'Not supplied' : typeof value === 'number' && Number.isFinite(value) && Number.isSafeInteger(Math.round(value * 100)) ? `PHP ${value.toLocaleString('en-PH', { maximumFractionDigits: 2 })}` : 'See original source amount';
   function sourceLink(url, label = 'Open source') {
@@ -81,7 +88,7 @@
       const card = el('article', undefined, 'lgu-stat');
       const name = row.id?.startsWith('population-') ? 'Population' : row.indicator || row.name || 'Local observation';
       const unit = row.unit === 'persons' ? 'People' : row.unit === 'percent' ? '%' : row.unit || 'Unit not supplied';
-      card.append(el('h3', name), el('strong', number(row.value)), el('p', `${unit} / ${row.reference_period || row.reporting_period || 'Date not supplied'}`, 'lgu-caption'), evidence(row, model));
+      card.append(icon('statistics', 'lgu-stat-icon'), el('h3', name), el('strong', number(row.value)), el('p', `${unit} / ${row.reference_period || row.reporting_period || 'Date not supplied'}`, 'lgu-caption'), evidence(row, model));
       grid.append(card);
     }
     target.append(grid);
@@ -94,7 +101,7 @@
       const rows = model.barangays.filter(row => row.name.toLocaleLowerCase().includes(input.value.trim().toLocaleLowerCase()));
       list.replaceChildren();
       for (const row of rows.slice(0, limit)) {
-        const li = el('li'); const details = el('details'); details.append(el('summary', row.name), el('p', `Official geographic code: ${row.psgc || row.source_code || 'Not supplied'}`)); li.append(details); list.append(li);
+        const li = el('li'); li.append(el('strong', row.name), el('small', `Official geographic code: ${row.psgc || row.source_code || 'Not supplied'}`)); list.append(li);
       }
       byId('barangay-status').textContent = model.barangays.length ? `${rows.length} matching barangays / ${model.barangays.length} in this collected registry. Showing ${Math.min(limit, rows.length)}.` : 'No barangay records are available in this collection. No count is inferred.';
       more.hidden = rows.length <= limit;
@@ -244,7 +251,7 @@
         ['Barangays', model.extra?.barangay_count == null ? 'Not available' : String(model.extra.barangay_count), 'Collected registry; source version applies'],
         ['LGU type', lgu.classification === 'city' ? 'City' : lgu.classification === 'municipality' ? 'Municipality' : 'Not supplied', 'From the published registry'],
         ['Local statistics', String(model.statistics.length), 'Published observations, not summed'],
-      ]) { const card = el('div', undefined, 'lgu-kpi'); card.append(el('span', label), el('strong', value), el('small', note)); byId('kpis').append(card); }
+      ]) { const glyph = label === 'Population' ? 'population' : label === 'Barangays' ? 'barangays' : label === 'LGU type' ? 'type' : 'statistics'; const card = el('div', undefined, 'lgu-kpi'); card.append(icon(glyph, 'lgu-kpi-icon'), el('span', label), el('strong', value), el('small', note)); byId('kpis').append(card); }
       byId('overview').append(el('p', `${lgu.name} / ${lgu.classification || 'classification not supplied'}.`), el('p', lgu.population_reference_date ? `Population reference: ${lgu.population_reference_date}. Administrative listing: ${lgu.psgc_release || 'not supplied'}.` : 'Reference dates are not yet collected.', 'lgu-caption'));
       if (lgu.psgc) { const a = el('a', 'Open the full municipality map'); a.href = `municipality-map.html?psgc=${encodeURIComponent(lgu.psgc)}`; const p = el('p'); p.append(a); byId('overview').append(p); }
       json('data/tourism.json', true).then(tourism => {
@@ -258,13 +265,16 @@
         onSelect: row => { if (row?.psgc && row.psgc !== lgu.psgc) location.href = `lgu.html?id=${encodeURIComponent(row.id)}`; } }).ready;
       else byId('map').textContent = 'A linked municipality geometry is not available.';
       renderStatistics(model); renderBarangays(model); renderFinances(model); renderProjects(model); renderGovernment(model); renderSources(model);
-      function activeSection() {
-        const name = location.hash || '#overview';
-        for (const anchor of host.querySelectorAll('[data-local-section-nav] a')) {
-          if (anchor.hash === name) anchor.setAttribute('aria-current', 'location'); else anchor.removeAttribute('aria-current');
-        }
-      }
-      window.addEventListener('hashchange', activeSection); activeSection();
+       const sectionLinks = [...host.querySelectorAll('[data-local-section-nav] a')];
+       const setActiveSection = name => sectionLinks.forEach(anchor => { if (anchor.hash === name) anchor.setAttribute('aria-current', 'location'); else anchor.removeAttribute('aria-current'); });
+       function activeSection() { setActiveSection(location.hash || '#overview'); }
+       function activeSectionFromScroll() {
+         const offset = (document.querySelector('.lgu-section-nav')?.getBoundingClientRect().bottom || 0) + 24;
+         let current = host.querySelector('.lgu-section');
+         for (const section of host.querySelectorAll('.lgu-section')) { if (section.getBoundingClientRect().top <= offset) current = section; else break; }
+         if (current) setActiveSection(`#${current.id}`);
+       }
+       window.addEventListener('hashchange', activeSection); window.addEventListener('scroll', activeSectionFromScroll, { passive: true }); activeSection();
       Promise.resolve(mapReady).then(() => requestAnimationFrame(() => {
         const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
         if (target && host.contains(target)) target.scrollIntoView({ block: 'start' });
