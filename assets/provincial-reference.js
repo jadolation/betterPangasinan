@@ -18,7 +18,8 @@
   };
   const showValue = value => value === null ? 'Not established by source' : typeof value === 'object' ? JSON.stringify(value) : String(value);
   const contactLinks = (raw, parent) => {
-    node('span', raw, parent);
+    parent.className = 'pr-contact';
+    node('span', raw, parent).className = 'pr-contact-raw';
     // Match only complete source-listed domestic numbers; never supply a prefix.
     const numbers = raw.match(/(?<!\d)(?:\(075\)|075)[ -]*\d{3}[ -]*\d{4}(?!\d)|(?<!\d)09\d{2}[ -]*\d{3}[ -]*\d{4}(?!\d)/g) || [];
     [...new Set(numbers.map(number => number.replace(/\D/g, '')))].forEach(number => {
@@ -208,27 +209,25 @@
              const article=node('article',undefined,section); article.className='pr-record';
              if (row.indicator) {
                article.classList.add('pr-statistic');
-                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; heading.append(prIcon()); node('h3', row.indicator, heading);
+                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; if (mode === 'statistics') heading.append(prIcon()); node('h3', row.indicator, heading);
                const value = node('p', undefined, article); value.className = 'pr-stat-value';
                node('strong', typeof row.value === 'number' ? row.value.toLocaleString('en-US') : showValue(row.value), value);
                node('span', row.unit, value);
                node('p', `${row.reference_period} / ${row.geography}`, article).className = 'pr-period';
              } else if (row.institution) {
-                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; heading.append(prIcon()); node('h3', row.institution, heading);
+                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; if (mode === 'statistics') heading.append(prIcon()); node('h3', row.institution, heading);
                node('p', 'Directory-listed; currentness not established', article).className = 'pr-label';
                if (row.chief_listed) node('p', `Directory-listed head: ${row.chief_listed}`, article);
                if (row.public_contact) contactLinks(row.public_contact, node('p', undefined, article));
              } else if (row.name_and_office) {
                const split = row.name_and_office.match(/^(.*?)\s+(Provincial Governor|Provincial Administrator|Chief Administrative Officer|Provincial Legal Officer)(.*)$/);
-                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; heading.append(prIcon()); node('h3', split ? split[2] : row.name_and_office, heading);
+                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; if (mode === 'statistics') heading.append(prIcon()); node('h3', split ? split[2] : row.name_and_office, heading);
                if (split) node('p', split[1], article);
-               node('p', 'Directory-listed; current term unknown', article).className = 'pr-label';
-               contactLinks(row.public_contact, node('p', undefined, article));
-               node('p', `Email as displayed: ${row.email_as_displayed}`, article);
+                contactLinks(row.public_contact, node('p', undefined, article));
              } else if (row.text) {
                node('p', row.text, article).className = 'pr-excerpt';
              } else {
-                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; heading.append(prIcon()); node('h3', row.title || row.name || row.indicator || row.source_id || row.id || row.category, heading);
+                const heading = node('div', undefined, article); heading.className = 'pr-record-heading'; if (mode === 'statistics') heading.append(prIcon()); node('h3', row.title || row.name || row.indicator || row.source_id || row.id || row.category, heading);
                const description = row.summary || row.description || row.gap || row.notes;
                if (description) node('p', showValue(description), article);
              }
