@@ -36,7 +36,7 @@
   const excludedMapProjects = new Set(['fmr:house_only:ib:p722:r4']);
   let sourceProjectCount = 0;
   let projects = [], filtered = [], selected = null, page = 0, map, overview, layers = new Map();
-  let sourceCollection, boundaryCollection, activeSegment = 0, globalInspection = false, osmLayer = null, boundaryLayer = null;
+  let sourceCollection, boundaryCollection, activeSegment = 0, globalInspection = false, osmLayer = null, boundaryLayer = null, clusterLayer = null;
   let programLayers = {}, previousBasemap = 'osm', tileFailed = false, boundaryAvailable = false;
   const canPlot = pair => point(pair) && (globalInspection || Math.abs(pair[1]) <= mercatorLimit);
   if (matchMedia('(max-width:560px)').matches) $('pl-filter-panel').open = false;
@@ -139,6 +139,12 @@
   }
   function applyVisibility() {
     if (!map) return;
+    if (projects.length > 100 && map.getZoom() < 9 && !globalInspection) {
+      for (const group of Object.values(programLayers)) group.remove();
+      renderClusters();
+      return;
+    }
+    if (clusterLayer) clusterLayer.remove();
     const visible = new Set(filtered.map(p => p.id));
     for (const p of projects) {
       const group = layers.get(p.id), parent = programLayers[programKey(p)];
@@ -153,6 +159,31 @@
     }
     if (boundaryLayer) { if ($('pl-layer-boundaries').checked) boundaryLayer.addTo(map); else boundaryLayer.remove(); }
   }
+  function renderClusters() {
+    if (!clusterLayer) clusterLayer = L.layerGroup();
+    clusterLayer.clearLayers();
+    const visible = new Set(filtered.map(p => p.id));
+    const buckets = new Map();
+    for (const feature of sourceCollection.features) {
+      if (feature.geometry?.type !== 'Point') continue;
+      const project = projects.find(row => row.id === feature.properties?.project_id);
+      const pair = feature.geometry.coordinates;
+      if (!project || !visible.has(project.id) || !point(pair) || !canPlot(pair) || !$( `pl-layer-${programKey(project)}`)?.checked || (needsReview(project) && !$('pl-layer-warnings').checked)) continue;
+      const projected = map.project([pair[1], pair[0]], map.getZoom());
+      const key = `${Math.floor(projected.x / 64)}:${Math.floor(projected.y / 64)}`;
+      const bucket = buckets.get(key) || { points: [], projects: new Set() };
+      bucket.points.push(pair); bucket.projects.add(project.id); buckets.set(key, bucket);
+    }
+    for (const bucket of buckets.values()) {
+      const center = bucket.points.reduce((sum, pair) => [sum[0] + pair[0], sum[1] + pair[1]], [0, 0]).map(value => value / bucket.points.length);
+      const count = bucket.projects.size;
+      const marker = L.marker([center[1], center[0]], { icon: L.divIcon({ className: 'pl-cluster-marker', html: `<span>${count}</span>`, iconSize: [42, 42], iconAnchor: [21, 21] }) });
+      marker.bindTooltip(`${count} published project${count === 1 ? '' : 's'} in this area`);
+      marker.on('click', () => { if (count > 1) map.fitBounds(bucket.points.map(pair => [pair[1], pair[0]]), { padding: [50, 50], maxZoom: 12, animate: false }); else select([...bucket.projects][0]); });
+      marker.addTo(clusterLayer);
+    }
+    clusterLayer.addTo(map);
+  }
   function backgroundStatus() {
     if (!map) return;
     const parts = [];
@@ -160,6 +191,7 @@
     else if ($('pl-basemap').value === 'none') parts.push('No remote basemap selected. Local data and source coordinates remain available.');
     else if (tileFailed) parts.push('OpenStreetMap background unavailable. Source markers, connections and available boundaries remain visible.');
     else parts.push('OpenStreetMap background; requests go to the external tile provider.');
+    if (projects.length > 100 && map.getZoom() < 9 && !globalInspection) parts.push('Project points are grouped at this zoom; zoom in for individual endpoints.');
     if (!boundaryAvailable) parts.push('Administrative boundaries unavailable; the default overview is an approximate viewport, not a boundary assessment.');
     $('pl-map-status').textContent = parts.join(' ');
   }
@@ -209,6 +241,7 @@
     // Display-only overview, never substituted for any missing project point.
     if (!boundaryAvailable) overview = L.latLngBounds([[15.15, 119.3], [16.8, 121.25]]);
     map.fitBounds(overview, { padding: [15, 15], animate: false });
+    map.on('zoomend', () => { applyVisibility(); backgroundStatus(); });
     programLayers = { fmr: L.layerGroup().addTo(map), dpwh: L.layerGroup().addTo(map), other: L.layerGroup().addTo(map) };
     for (const p of projects) layers.set(p.id, L.featureGroup());
     let unsupported = 0;
