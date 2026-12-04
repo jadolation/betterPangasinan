@@ -5,6 +5,17 @@
   if (!root) return;
   const $ = id => document.getElementById(id), form = $('pl-filters');
   const node = (tag, text, parent) => { const el = document.createElement(tag); if (text !== undefined) el.textContent = text; if (parent) parent.append(el); return el; };
+  const iconPaths = {
+    pin: '<path d="M12 21s6-5.4 6-10a6 6 0 1 0-12 0c0 4.6 6 10 6 10Z"/><circle cx="12" cy="11" r="2"/>',
+    alert: '<path d="m12 3 10 18H2L12 3Z"/><path d="M12 9v5M12 18h.01"/>',
+    dpwh: '<path d="M4 21V8l8-5 8 5v13M8 21v-6h8v6M7 10h.01M12 10h.01M17 10h.01"/>',
+    fmr: '<path d="M4 20c4-5 5-11 16-16M4 20h16M8 15l3 2M13 10l3 2"/>',
+    hfep: '<path d="M12 21s7-5.8 7-11a7 7 0 0 0-14 0c0 5.2 7 11 7 11Z"/><path d="M12 7v6M9 10h6"/>',
+    nia: '<path d="M12 3s6 6.2 6 11a6 6 0 0 1-12 0c0-4.8 6-11 6-11Z"/><path d="M9 16c1.2 1.5 2.8 2 5 1.5"/>',
+    other: '<path d="M4 6h16v14H4zM7 6V4h10v2M8 11h8M8 15h5"/>'
+  };
+  const icon = (name, className) => { const wrapper = node('span'); wrapper.className = className; wrapper.setAttribute('aria-hidden', 'true'); wrapper.innerHTML = `<svg viewBox="0 0 24 24">${iconPaths[name] || iconPaths.pin}</svg>`; return wrapper; };
+  const projectIcon = p => ['dpwh', 'fmr', 'hfep', 'nia'].includes(p.dataset) ? p.dataset : 'other';
   const point = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) && Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90;
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const words = value => String(value ?? 'Unknown').replaceAll('_', ' ');
@@ -46,11 +57,11 @@
     syncFilterUrl(); const url = new URL(location.href); url.searchParams.set('project', id); history.replaceState(null, '', url);
     renderList(); renderDetail(p);
     const segment = p.segments.find(s => s.index === activeSegment);
-    if (fit && segment) navigate([point(segment.start) ? segment.start : segment.end]);
+    if (fit) { if (segment) navigate([point(segment.start) ? segment.start : segment.end]); document.querySelector('.pl-map-layout')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     for (const [key, group] of layers) group.eachLayer(layer => { if (layer.setStyle) layer.setStyle({ weight: key === id ? 4 : 2 }); });
   }
   function renderDetail(p) {
-    const box = $('pl-detail'); box.replaceChildren(); node('h2', p.title, box);
+    const box = $('pl-detail'); box.replaceChildren(); const heading = node('div', undefined, box); heading.className = 'pl-detail-heading'; heading.append(icon(projectIcon(p), `pl-card-icon pl-card-icon--${projectIcon(p)}`)); node('h2', p.title, heading);
     if (p.title.length > 100) { const full = node('details', undefined, box); node('summary', 'Full project title', full); node('p', p.title, full); }
     node('p', programNames[p.dataset] || 'Other published program', box).className = 'pl-program';
     node('p', statusLabel(p.display_status), box).className = 'pl-assessment';
@@ -112,7 +123,8 @@
     const list = $('pl-list'); list.replaceChildren();
     for (const p of filtered.slice(page * 25, (page + 1) * 25)) {
       const card = node('article', undefined, list); card.className = 'pl-card'; card.setAttribute('aria-current', String(p.id === selected)); card.dataset.projectId = p.id;
-      const button = node('button', p.title, card); button.type = 'button'; button.addEventListener('click', () => select(p.id));
+      const heading = node('div', undefined, card); heading.className = 'pl-card-heading'; heading.append(icon(projectIcon(p), `pl-card-icon pl-card-icon--${projectIcon(p)}`));
+      const button = node('button', p.title, heading); button.type = 'button'; button.addEventListener('click', () => select(p.id));
       node('p', `${String(p.dataset).toUpperCase()} | ${statusLabel(p.display_status)} | ${words(p.comparison_status)}`, card);
       node('p', (p.stated_municipalities || []).map(m => m.name || m.psgc).join(', ') || 'Stated municipality unavailable', card);
       if (!p.segments.some(s => point(s.start) || point(s.end))) node('p', 'Location unavailable: no valid published coordinates.', card);
@@ -249,9 +261,9 @@
       node('p', 'The selected project is outside these filters. Choose a matching project to inspect its published location.', $('pl-detail'));
       if (syncUrl) { const url = new URL(location.href); url.searchParams.delete('project'); history.replaceState(null, '', url); }
     }
-    const totals = [['Geographically plausible', filtered.filter(p => p.display_status === 'plausible').length], ['Suspicious location', filtered.filter(p => p.display_status === 'suspicious').length], ['No usable coordinates', filtered.filter(p => !p.segments.some(s => point(s.start) || point(s.end))).length]];
+    const totals = [['Geographically plausible', filtered.filter(p => p.display_status === 'plausible').length, 'pin'], ['Suspicious location', filtered.filter(p => p.display_status === 'suspicious').length, 'alert'], ['No usable coordinates', filtered.filter(p => !p.segments.some(s => point(s.start) || point(s.end))).length, 'pin']];
     $('pl-summary').replaceChildren();
-    for (const [label, value] of totals) { const card = node('div', undefined, $('pl-summary')); node('strong', String(value), card); node('span', label, card); }
+    for (const [label, value, glyph] of totals) { const card = node('div', undefined, $('pl-summary')); card.append(icon(glyph, 'pl-summary-icon')); node('strong', String(value), card); node('span', label, card); }
     applyVisibility();
     renderList();
     if (syncUrl) syncFilterUrl();
