@@ -7,7 +7,7 @@ const path = require('node:path');
 let folder;
 test.beforeAll(() => {
   folder = fs.mkdtempSync(path.join(os.tmpdir(), 'historical-budget-'));
-  execFileSync('python3', ['-m', 'scripts.historical_budget.publish', '--output', folder], { cwd: path.resolve(__dirname, '../..') });
+  execFileSync('python', ['-m', 'scripts.historical_budget.publish', '--output', folder], { cwd: path.resolve(__dirname, '../..') });
 });
 test.afterAll(() => { if (folder) fs.rmSync(folder, { recursive: true, force: true }); });
 

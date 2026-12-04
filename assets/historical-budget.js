@@ -5,6 +5,7 @@
   if (!host) return;
   const el = id => document.getElementById(`hb-${id}`);
   const node = (tag, text) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; return n; };
+  const familyIcon = () => { const wrapper = node('span'); wrapper.className = 'hb-family-icon'; wrapper.setAttribute('aria-hidden', 'true'); wrapper.innerHTML = '<svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM7 6V4h10v2M8 11h8M8 15h5"/></svg>'; return wrapper; };
   const money = value => value === null || value === undefined ? 'Unknown' : BigInt(value).toLocaleString('en-PH');
   const cell = value => {
     let s = value === null || value === undefined ? '' : String(value);
@@ -39,7 +40,7 @@
     el('page').textContent = `Page ${page + 1} of ${pages}`; el('prev').disabled = page === 0; el('next').disabled = page >= pages - 1;
     el('rows').replaceChildren();
     for (const r of selected.slice(page * size, (page + 1) * size)) {
-      const tr = node('tr'), name = node('td', r.name); name.className = 'hb-name';
+      const tr = node('tr'), name = node('td'); name.className = 'hb-name'; const familyName = node('div'); familyName.className = 'hb-family-name'; familyName.append(familyIcon(), node('span', r.name)); name.append(familyName);
       const identity = node('details'); identity.append(node('summary', 'Family identifier'), node('small', r.key)); name.append(identity);
       const amount = node('td', money(r.years[year]?.amount)); amount.className = 'hb-amount';
       const source = node('td'); source.append(sourceLink(r.sources[0]));
