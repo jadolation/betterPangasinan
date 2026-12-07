@@ -216,13 +216,27 @@ p {
   padding: 0 24px;
 }
 
+/* ---------- Emergency ticker ---------- */
+
+.emergency-banner { --emergency-banner-height: 52px; position: sticky; top: 0; z-index: 50; height: var(--emergency-banner-height); overflow: hidden; background: #b92f2a; color: #fff; font: 600 14px/1.2 var(--font-display); }
+.emergency-banner-viewport { display: flex; align-items: center; min-height: 52px; overflow: hidden; }
+.emergency-banner-track { display: flex; width: max-content; animation: emergency-banner-scroll 48s linear infinite; }
+.emergency-banner-group { display: flex; align-items: center; flex: 0 0 auto; }
+.emergency-banner-item { display: inline-flex; align-items: center; gap: 8px; padding: 0 30px; white-space: nowrap; border-right: 1px solid rgba(255,255,255,.35); }
+.emergency-banner-item strong { font-weight: 700; }
+.emergency-banner-item a { color: #fff; text-decoration: none; font-weight: 700; }
+.emergency-banner-item a:hover { color: #ffe28a; text-decoration: underline; }
+.emergency-banner-911 { padding-left: 24px; }
+@keyframes emergency-banner-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .emergency-banner-viewport { overflow-x: auto; } .emergency-banner-track { animation: none; } }
+
 /* ---------- Header / nav ---------- */
 
 .site-header {
   background: var(--paper);
   border-bottom: 3px solid var(--blue-deep);
   position: sticky;
-  top: 0;
+  top: var(--emergency-banner-height, 52px);
   z-index: 40;
 }
 
