@@ -4,6 +4,7 @@
   const host = document.getElementById('profile-content');
   if (!host) return;
   const byId = name => document.getElementById(`profile-${name}`);
+  const betterLguPortals = { '0105503000': 'https://betternalaminoscity.org/', '0105504000': 'https://betteralcala.org/', '0105511000': 'https://betterbayambang.vercel.app/', '0105528000': 'https://bettermapandan.org/', '0105531000': 'https://betterrosales.org/', '0105532000': 'https://bettersancarlos.vercel.app/' };
   const el = (tag, value, className) => { const node = document.createElement(tag); if (value !== undefined) node.textContent = value; if (className) node.className = className; return node; };
   const iconPaths = {
     population: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 5a3 3 0 0 1 0 6M17 14c2.3.7 4 2.9 4 6"/>',
@@ -238,6 +239,7 @@
       if (!lgu) { byId('status').replaceChildren(el('p', 'This profile is not available. Choose a published city or municipality.')); const a = el('a', 'Explore LGUs'); a.href = 'lgus.html'; byId('status').append(a); return; }
       byId('name').textContent = lgu.name; document.title = `${lgu.name} | Better Pangasinan`;
       byId('intro').textContent = 'Your community at a glance, with its local records and original sources.';
+      if (betterLguPortals[lgu.psgc]) { const url = betterLguPortals[lgu.psgc]; const portal = document.createElement('a'); portal.className = 'lgu-portal-link'; portal.href = url; portal.target = '_blank'; portal.rel = 'noopener noreferrer'; portal.textContent = 'Open Better LGU portal'; byId('intro').after(portal); const section = document.getElementById('better-portal'); const nav = host.querySelector('[data-portal-nav]'); section.hidden = false; nav.hidden = false; section.querySelector('[data-portal-name]').textContent = `Better ${lgu.name}`; section.querySelector('[data-portal-link]').href = url; }
       const select = byId('selector'); select.replaceChildren();
       for (const row of registry) select.append(new Option(row.name, row.id, false, row.id === id));
       select.disabled = false;

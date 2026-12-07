@@ -20,6 +20,11 @@ def digest(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def reviewed_registry_digest(path):
+    """Hash registry text consistently across Windows and Linux checkouts."""
+    return digest(path.read_bytes().replace(b'\r\n', b'\n'))
+
+
 def collect(root):
     folder = root / 'data/geography'
     raw = folder / 'raw'
@@ -136,7 +141,7 @@ def collect(root):
                 'sources': sources, 'barangay_attempts': attempts, 'boundary_metadata': meta,
                 'province_boundary_metadata': province_meta,
                 'matching': {'aliases': ALIASES, 'province_shape_id': province['properties']['shapeID'], 'rule': 'Exact case-insensitive source name; area centroid of largest polygon if interior, otherwise deterministic 39x39 interior grid point. Ray-casting point-in-polygon against actual ADM2 Pangasinan exterior minus holes, all components. Exactly one source candidate and globally unique shape ID required. This tests an interior representative point, not full polygon containment; simplified edges may differ. No bounding-box-only assignment.'},
-                'registry_sha256': digest((root / 'pangasinan_lgu_registry_staging.json').read_bytes()),
+                'registry_sha256': reviewed_registry_digest(root / 'pangasinan_lgu_registry_staging.json'),
                 'registry_source_url': starter['metadata']['url'],
                 'registry_release': starter['metadata']['administrative_listing_as_of'],
                 'attribution': 'NAMRIA, PSA and OCHA Philippines via geoBoundaries. CC BY 3.0 IGO. Simplified boundaries matched to the supplied reviewed registry; not a legal boundary survey.',
@@ -196,7 +201,7 @@ def publication_payload(root):
     parents = {row['psgc']: row for row in registry}
     if len(parents) != 48 or len(registry) != 48:
         raise ValueError('Registry must contain 48 unique PSGC codes')
-    if manifest['registry_sha256'] != digest((root / 'pangasinan_lgu_registry_staging.json').read_bytes()):
+    if manifest['registry_sha256'] != reviewed_registry_digest(root / 'pangasinan_lgu_registry_staging.json'):
         raise ValueError('Reviewed registry changed; recollect and review geography')
     evidence = {source['url']: source['sha256'] for source in manifest['sources']}
     approved_license = manifest['boundary_metadata']['boundaryLicense']

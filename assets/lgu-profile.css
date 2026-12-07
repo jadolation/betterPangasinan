@@ -27,6 +27,7 @@ html { scroll-behavior: auto; }
 .lgu-section { margin-top: 28px; padding: 28px 0 34px; border-top: 1px solid var(--line); }
 .lgu-section h2 { display: flex; align-items: center; gap: 9px; font-size: 24px; margin-bottom: 16px; }
 .lgu-heading-icon { flex: 0 0 auto; width: 22px; height: 22px; fill: none; stroke: var(--blue-bright); stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.better-portal-card { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 22px; border: 1px solid var(--line); border-left: 3px solid var(--gold-ink); border-radius: var(--radius); background: var(--paper); }.better-portal-card h3 { margin: 4px 0 0; color: var(--blue-deep); }.better-portal-card p { margin: 0; }
 .lgu-section h3 { font-size: 18px; }
 .lgu-section p { font-size: 15px; }
 .lgu-section-heading { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; justify-content: space-between; }
@@ -74,6 +75,7 @@ html { scroll-behavior: auto; }
 .lgu-profile-shortcut { padding: 14px 20px; border-left: 3px solid var(--blue-deep); margin-block: 16px; background: var(--paper); font: 15px/1.5 var(--font-display); }
 @media (max-width: 900px) { .lgu-content-layout { display: block; } .lgu-section-nav { position: sticky; top: calc(var(--site-header-height, 0px) + var(--explore-bar-height, 0px)); max-height: none; flex-direction: row; overflow-x: auto; overflow-y: hidden; border: 0; border-block: 1px solid var(--line); padding: 4px 8px; } .lgu-section-nav a { flex: 0 0 auto; border-left: 0; border-bottom: 3px solid transparent; } .lgu-section-nav a[aria-current] { border-left-color: transparent; border-bottom-color: var(--gold-ink); } }
 @media (max-width: 760px) { .lgu-profile-header { display: block; } .lgu-profile-header label { display: block; margin-top: 20px; min-width: 0; } .lgu-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } .lgu-overview-grid { grid-template-columns: 1fr; } .lgu-barangays { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 560px) { .better-portal-card { display: block; }.better-portal-card .btn { margin-top: 16px; } }
 @media (max-width: 760px) { .lgu-representatives { grid-template-columns: 1fr; } }
 @media (max-width: 380px) { .lgu-kpi { padding: 12px; } .lgu-kpi strong { font-size: 24px; } }
 @media (max-width: 1000px) { .lgu-kpis { grid-template-columns: repeat(2, minmax(0,1fr)); } }
