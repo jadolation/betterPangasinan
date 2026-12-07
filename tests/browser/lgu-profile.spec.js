@@ -20,6 +20,9 @@ test('Dagupan has its own population and barangays without a provincial trend', 
   await page.getByRole('button', { name: 'Show more barangays' }).click();
   await expect(page.locator('#profile-barangay-list li')).toHaveCount(31);
   await expect(page.locator('#profile-finances')).toContainText('No local finance records are available');
+  await page.getByText('Published registry context', { exact: true }).click();
+  await expect(page.locator('#profile-overview')).toContainText('PSGC: 0105518000');
+  await expect(page.locator('#profile-overview')).toContainText('no independent live-source verification is inferred');
 });
 
 test('Mapandan shows local population and discovery without invented allocations', async ({ page }) => {
