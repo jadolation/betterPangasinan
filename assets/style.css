@@ -303,6 +303,7 @@ p {
 
 .hero {
   position: relative;
+  isolation: isolate;
   background: var(--blue-deep);
   color: #fff;
   overflow: hidden;
@@ -310,6 +311,7 @@ p {
 
 .hero .wrap {
   position: relative;
+  z-index: 1;
   padding: 76px 24px 108px;
 }
 
@@ -425,6 +427,7 @@ p {
   background: var(--blue-deep);
   color: #fff;
   position: relative;
+  isolation: isolate;
 }
 
 /* Interior and dashboard heroes share the homepage's decorative wave. */
@@ -440,7 +443,22 @@ p {
   pointer-events: none;
 }
 .page-hero > .hero-divider { display: none; }
-.wave-hero { position: relative; background: var(--blue-deep); color: #fff; padding: 32px 0 80px; }
+.hero::before,
+.page-hero::before,
+.wave-hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 18px;
+  right: 3%;
+  bottom: -12px;
+  width: min(42vw, 560px);
+  background: url("hero-cover-photo.png") right bottom / auto 96% no-repeat;
+  opacity: 1;
+  pointer-events: none;
+}
+.page-hero::before { right: 6%; }
+.wave-hero { position: relative; isolation: isolate; background: var(--blue-deep); color: #fff; padding: 32px 0 80px; }
 .wave-hero h1 { color: #fff; font-size: clamp(27px, 3.6vw, 38px); margin-bottom: 12px; }
 .wave-hero p { color: #e3ecf8; max-width: 76ch; margin-bottom: 0; }
 .wave-hero a { color: var(--gold); }
@@ -728,6 +746,7 @@ p {
 }
 
 @media (max-width: 720px) {
+  .hero::before, .page-hero::before, .wave-hero::before { top: 12px; right: -8%; width: 82vw; opacity: 1; }
   .nav-links {
     position: absolute;
     top: 100%;
