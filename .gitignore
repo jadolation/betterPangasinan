@@ -14,3 +14,4 @@ data/national_budget/review/
 .ruff_cache/
 data/raw/
 .env
+src/.kilo/worktrees/

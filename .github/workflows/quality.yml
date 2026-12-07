@@ -1,0 +1,36 @@
+name: Quality
+
+on:
+  push:
+    branches: [main, jandale-branch, web-crawler, web-crawler-data-usage]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt ruff mypy
+
+      - name: Lint Python
+        run: python -m ruff check build.py scripts --select E4,E7,E9,F --ignore E402,E702
+
+      - name: Type-check Python
+        run: python -m mypy scripts --ignore-missing-imports --explicit-package-bases
+
+      - name: Validate production build
+        run: python build.py --no-root-compatibility
