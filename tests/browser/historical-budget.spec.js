@@ -7,7 +7,7 @@ const path = require('node:path');
 let folder;
 test.beforeAll(() => {
   folder = fs.mkdtempSync(path.join(os.tmpdir(), 'historical-budget-'));
-  execFileSync('python3', ['-m', 'scripts.historical_budget.publish', '--output', folder], { cwd: path.resolve(__dirname, '../..') });
+  execFileSync('python', ['-m', 'scripts.historical_budget.publish', '--output', folder], { cwd: path.resolve(__dirname, '../..') });
 });
 test.afterAll(() => { if (folder) fs.rmSync(folder, { recursive: true, force: true }); });
 
@@ -48,34 +48,6 @@ test('publication failure shows unavailable, never synthetic zero', async ({ pag
   await page.goto('/historical-budget.html');
   await expect(page.locator('#hb-status')).toContainText('unavailable');
   await expect(page.locator('#hb-content')).toBeHidden();
-});
-
-test('context retains distinct scopes and DPWH 404; hearing links are timestamped', async ({ page }) => {
-  await snapshot(page); await page.goto('/budget-context.html');
-  await expect(page.locator('#bc-status')).toContainText('Reviewed local snapshot');
-  await expect(page.locator('#bc-content')).toContainText('HTTP 404');
-  await expect(page.locator('#bc-content')).toContainText('FY2027 NEP proposal PHP');
-  await expect(page.locator('#bc-content')).toContainText('Current New Appropriations');
-  await page.goto('/budget-hearings.html');
-  await expect(page.locator('#bc-content article')).toHaveCount(3);
-  const first = page.locator('#bc-content article').first();
-  await expect(first.locator('details')).toHaveCount(2);
-  await expect(first.locator('details a[href*="?t="]').first()).toBeHidden();
-  await first.getByText(/Transcript moments and reported outcome/).click();
-  await expect(first.locator('details a[href*="?t="]').first()).toBeVisible();
-  const hearingData = await (await page.request.get('/data/budget-hearings.json')).json();
-  for (const [index, row] of hearingData.response.data.entries()) {
-    const article = page.locator('#bc-content article').nth(index);
-    await expect(article).toContainText(row.topic.summary);
-    await expect(article).toContainText(row.topic.outcome);
-    for (const moment of row.matching_moments || []) {
-      await expect(article).toContainText(moment.said);
-      await expect(article.getByRole('link', { name: `Verify at ${moment.timestamp}`, includeHidden: true })).toHaveAttribute('href', moment.url);
-    }
-  }
-  await first.getByText('Original topic record (JSON)', { exact: true }).click();
-  expect(JSON.parse(await first.locator('pre').textContent())).toEqual(hearingData.response.data[0]);
-  await expect(page.locator('.hb-note')).toContainText('not');
 });
 
 test('mobile filters and tables remain usable without document overflow', async ({ page }) => {

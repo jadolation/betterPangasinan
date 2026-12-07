@@ -1,7 +1,8 @@
 const { defineConfig } = require('@playwright/test');
-const { existsSync } = require('node:fs');
+const { launchOptions } = require('./scripts/browser-security.cjs');
 
 module.exports = defineConfig({
+  globalSetup: './scripts/browser-check.cjs',
   testDir: './tests/browser',
   outputDir: './tests/browser/artifacts',
   fullyParallel: true,
@@ -11,15 +12,12 @@ module.exports = defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:8765',
     browserName: 'chromium',
-    launchOptions: {
-      executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE ||
-        (existsSync('/usr/bin/google-chrome') ? '/usr/bin/google-chrome' : undefined),
-    },
+    launchOptions,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },
   webServer: {
-    command: 'python3 build.py && python3 -m http.server 8765 --bind 127.0.0.1 --directory public',
+    command: 'python build.py && python -m http.server 8765 --bind 127.0.0.1 --directory public',
     url: 'http://127.0.0.1:8765',
     reuseExistingServer: false,
     timeout: 60000,

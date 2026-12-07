@@ -180,11 +180,6 @@ SECTION_NAV_ITEMS = (
     ("projects", "2027 Projects", "national-budget.html"),
     ("locations", "Project Locations", "map.html"),
     ("historical", "Historical Budgets", "historical-budget.html"),
-    ("offices", "Offices & Districts", "national-budget.html#offices"),
-    ("context", "Context", "budget-context.html"),
-    ("hearings", "Hearings", "budget-hearings.html"),
-    ("finances", "Local Finances", "finances.html"),
-    ("about", "About", "methodology.html#national-budget-methodology"),
 )
 
 
@@ -223,6 +218,10 @@ def fill(template: str, values: dict) -> str:
     for key, value in values.items():
         template = template.replace("{{" + key + "}}", value)
     return template
+
+
+def write_json_output(path: Path, value: object) -> None:
+    path.write_bytes((json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False) + "\n").encode("utf-8"))
 
 
 def build(mode: str = "production", output: Path | None = None, data_dir: Path | None = None,
@@ -307,16 +306,16 @@ def build(mode: str = "production", output: Path | None = None, data_dir: Path |
         shutil.copy2(ROOT / "logo.svg", output / "logo.svg")
     (output / "data").mkdir()
     for name, records in data.items():
-        (output / "data" / f"{name}.json").write_text(json.dumps(records, ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf-8")
-    (output / "data" / "public.json").write_text(json.dumps(data, ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        write_json_output(output / "data" / f"{name}.json", records)
+    write_json_output(output / "data" / "public.json", data)
     budget_output = output / "data" / "national-budget" / "2027"
     budget_output.mkdir(parents=True)
     for name, value in national_budget.items():
-        (budget_output / f"{name}.json").write_text(json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        write_json_output(budget_output / f"{name}.json", value)
     for relative, value in supplemental.items():
         destination = output / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(json.dumps(value, ensure_ascii=True, sort_keys=True, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        write_json_output(destination, value)
     if root_compatibility and mode == "production":
         for path in (output / "data").glob("*.json"):
             atomic_write(ROOT / "data" / path.name, path.read_bytes())
@@ -330,7 +329,7 @@ def build(mode: str = "production", output: Path | None = None, data_dir: Path |
             atomic_write(destination, (output / relative).read_bytes())
     if dictionary:
         (output / "locales").mkdir()
-        (output / "locales" / "en.json").write_text(json.dumps(dictionary, ensure_ascii=True, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+        write_json_output(output / "locales" / "en.json", dictionary)
     print(f"Built {len(rendered)} pages in {output} ({mode}).")
 
 

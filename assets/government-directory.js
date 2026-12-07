@@ -63,7 +63,7 @@
     function card(official, heading = 'h4') {
       const card = node('article', undefined, 'gd-card');
       card.id = `official-${official.id}`;
-      card.append(node('div', official.position, 'gd-role'), node(heading, official.display_name));
+       card.append(node('div', official.position, 'gd-role'), node(heading, official.display_name));
       if (official.full_name !== official.display_name) card.append(node('p', official.full_name));
       (official.additional_roles || []).forEach(role => card.append(node('p', `${role} (user-reviewed role)`)));
       if (official.contacts.telephone) {

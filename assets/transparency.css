@@ -28,7 +28,7 @@
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  min-height: 44px;
+  min-height: var(--control-height);
   padding: 8px 12px;
   font-family: var(--font-display);
   font-size: .85rem;
@@ -40,7 +40,7 @@
 .section-nav-links a[aria-current] {
   color: var(--blue-deep);
   border-bottom-color: var(--blue-deep);
-  background: var(--blue-soft, #e9eff7);
+  background: var(--blue-soft);
 }
 .section-nav-links a:focus-visible {
   outline: 3px solid var(--gold-ink);
@@ -68,7 +68,7 @@ html:not(.js) :is(.section-nav, [data-local-section-nav]) { position: static; }
 }
 .transparency .tp-nav { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 18px; }
 .transparency .tp-nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; font-weight: 600; }
-.transparency :is(a, button, input, select, summary):focus-visible { outline: 3px solid var(--gold-ink); outline-offset: 3px; }
+.transparency :is(a, button, input, select, summary):focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .transparency .tp-nav [aria-current] { text-decoration-color: var(--blue-deep); text-decoration-thickness: 2px; }
 .transparency .tp-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 12px; margin: 20px 0; }
 .transparency .tp-kpi { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
@@ -78,14 +78,25 @@ html:not(.js) :is(.section-nav, [data-local-section-nav]) { position: static; }
 .transparency .tp-section { margin-top: 28px; }
 .transparency .tp-status { color: var(--ink-soft); font-size: .9rem; }
 .transparency .tp-mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; overflow-wrap: anywhere; font-size: .82rem; }
-.transparency .tp-modules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.transparency .tp-module { min-width: 0; background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--blue-deep); border-radius: var(--radius); padding: 22px; }
-.transparency .tp-module h3 { font-size: 1.15rem; }
-.transparency .tp-module p { font-size: .95rem; }
+.transparency .tp-modules { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.transparency .tp-module { display: flex; flex-direction: column; min-width: 0; background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--blue-deep); border-radius: var(--radius); padding: 20px; transition: border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+.transparency .tp-module:hover, .transparency .tp-module:focus-within { border-color: var(--blue-deep); box-shadow: var(--shadow-card); transform: translateY(-2px); }
+.transparency .tp-module-icon { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--blue-soft); color: var(--blue-deep); }
+.transparency .tp-module-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.transparency .tp-module h3 { margin: 0 0 8px; font-size: 1.08rem; line-height: 1.28; }
+.transparency .tp-module h3 a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.transparency .tp-module > p { margin: 0; font-size: .92rem; line-height: 1.55; }
+.transparency .tp-module .tp-module-note { margin-top: 8px; color: var(--ink-soft); font-size: .82rem; }
 .transparency .tp-module a { font-weight: 600; }
+.transparency .tp-module > .tp-status { margin-top: auto; padding-top: 16px; }
+.transparency .tp-module > a:last-child { margin-top: auto; padding-top: 16px; }
 .transparency .tp-module summary { cursor: pointer; color: var(--blue-deep); font-size: .9rem; min-height: 44px; padding: 12px 0; }
 .transparency .tp-module [data-state="available"] { color: var(--blue-deep); }
 @media (max-width: 600px) {
   .transparency .tp-modules { grid-template-columns: minmax(0, 1fr); }
   .transparency .tp-module { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .transparency .tp-module { transition: none; }
+  .transparency .tp-module:hover, .transparency .tp-module:focus-within { transform: none; }
 }

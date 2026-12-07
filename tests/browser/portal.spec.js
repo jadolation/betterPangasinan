@@ -29,7 +29,7 @@ for (const width of widths) {
       }));
       expect(dimensions.document, `${name}: ${JSON.stringify(dimensions)}`).toBeLessThanOrEqual(dimensions.viewport + 1);
       expect(dimensions.body, `${name}: body overflow`).toBeLessThanOrEqual(dimensions.viewport + 1);
-      if (['index.html', 'lgus.html', 'finances.html'].includes(name)) {
+      if (['index.html', 'lgus.html'].includes(name)) {
         await page.screenshot({ path: testInfo.outputPath(`${name.replace('.html', '')}-${width}.png`), fullPage: true });
       }
     }
@@ -87,7 +87,7 @@ test('homepage links resolve and LGU discovery continues through the directory',
   await expect(page.locator('#lgu-result-count')).toContainText('48 published profiles');
 });
 
-for (const name of ['finances', 'projects', 'procurement', 'legislation', 'services', 'map', 'project']) {
+for (const name of ['projects', 'procurement', 'legislation', 'services', 'map', 'project']) {
   test(`${name} shows an honest empty state without fabricated records`, async ({ page }) => {
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -95,7 +95,6 @@ for (const name of ['finances', 'projects', 'procurement', 'legislation', 'servi
     await page.goto(`/${name}.html`);
     const root = page.locator('[data-module]');
     if (name === 'map') await page.locator('details').filter({ has: root }).locator('summary').first().click();
-    if (name === 'finances') await page.locator('[data-ledger-disclosure] > summary').click();
     await expect(root).toBeVisible();
     await (await loaded).finished();
     await page.waitForLoadState('networkidle');
