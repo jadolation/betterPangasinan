@@ -23,6 +23,17 @@
   }
   const profile = p => `lgu.html?id=${encodeURIComponent(p.id)}`;
   const polygons = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+  function polygonCenter(geometry) {
+    return polygons(geometry).map(polygon => {
+      const ring = polygon[0];
+      let area = 0, x = 0, y = 0;
+      for (let i = 0; i < ring.length - 1; i++) {
+        const cross = ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+        area += cross; x += (ring[i][0] + ring[i + 1][0]) * cross; y += (ring[i][1] + ring[i + 1][1]) * cross;
+      }
+      return { area: Math.abs(area), point: area ? [x / (3 * area), y / (3 * area)] : ring[0] };
+    }).sort((a, b) => b.area - a.area)[0].point;
+  }
   function load() {
     if (!shared) shared = Promise.all(['data/lgus.json', 'data/geography/municipalities.geojson', 'data/geography/manifest.json'].map(async url => {
       const response = await fetch(url);
@@ -37,11 +48,12 @@
       const cosine = Math.cos(16 * Math.PI / 180);
       const scale = Math.min(920 / ((xmax - xmin) * cosine), 620 / (ymax - ymin));
       const left = (960 - (xmax - xmin) * cosine * scale) / 2, top = (660 - (ymax - ymin) * scale) / 2;
-      const project = p => `${left + (p[0] - xmin) * cosine * scale},${top + (ymax - p[1]) * scale}`;
+       const projectPoint = p => ({ x: left + (p[0] - xmin) * cosine * scale, y: top + (ymax - p[1]) * scale });
+       const project = p => { const point = projectPoint(p); return `${point.x},${point.y}`; };
       const records = collection.features.map(f => {
         const record = byCode.get(f.properties.psgc);
         if (!record || record.id !== f.properties.id) throw new Error('Unmatched geometry');
-        return { ...record, hasBetterPortal: betterPortalPsgcs.has(record.psgc), geography: { ...f.properties }, path: polygons(f.geometry).map(poly => poly.map(ring => `M${ring.map(project).join('L')}Z`).join('')).join('') };
+         return { ...record, hasBetterPortal: betterPortalPsgcs.has(record.psgc), geography: { ...f.properties }, markerPoint: projectPoint(polygonCenter(f.geometry)), path: polygons(f.geometry).map(poly => poly.map(ring => `M${ring.map(project).join('L')}Z`).join('')).join('') };
       }).sort((a, b) => a.name.localeCompare(b.name));
       return { records, manifest };
     });
@@ -164,7 +176,7 @@
          const boundary = document.createElementNS(ns, 'a'); boundary.setAttribute('href', profile(p)); boundary.setAttribute('role', 'button'); boundary.setAttribute('tabindex', '0'); boundary.setAttribute('aria-label', `${p.name}. ${p.hasBetterPortal ? 'Better LGU portal available. ' : ''}Select community.`); boundary.dataset.psgc = p.psgc;
         const path = document.createElementNS(ns, 'path'); path.setAttribute('d', p.path); path.setAttribute('fill-rule', 'evenodd');
          const title = document.createElementNS(ns, 'title'); title.textContent = p.name; path.append(title); boundary.append(path); svg.append(boundary); boundaries.set(p.psgc, boundary);
-         if (p.hasBetterPortal) { boundary.dataset.portal = 'true'; const box = path.getBBox(); const cx = box.x + box.width / 2, cy = box.y + box.height / 2; const marker = document.createElementNS(ns, 'image'); marker.setAttribute('href', 'assets/portal-emblem.png'); marker.setAttributeNS(xlink, 'href', 'assets/portal-emblem.png'); marker.setAttribute('width', '40'); marker.setAttribute('height', '40'); marker.setAttribute('x', '0'); marker.setAttribute('y', '0'); marker.setAttribute('transform', `translate(${cx - 20},${cy - 20})`); marker.setAttribute('class', 'lgu-portal-marker'); const title = document.createElementNS(ns, 'title'); title.textContent = 'Better LGU portal available'; marker.append(title); boundary.append(marker); }
+         if (p.hasBetterPortal) { boundary.dataset.portal = 'true'; const marker = document.createElementNS(ns, 'image'); marker.setAttribute('href', 'assets/portal-emblem.png'); marker.setAttributeNS(xlink, 'href', 'assets/portal-emblem.png'); marker.setAttribute('width', '40'); marker.setAttribute('height', '40'); marker.setAttribute('x', '0'); marker.setAttribute('y', '0'); marker.setAttribute('transform', `translate(${p.markerPoint.x - 20},${p.markerPoint.y - 20})`); marker.setAttribute('class', 'lgu-portal-marker'); const title = document.createElementNS(ns, 'title'); title.textContent = 'Better LGU portal available'; marker.append(title); boundary.append(marker); }
         boundary.addEventListener('click', event => { event.preventDefault(); activate(p.psgc); });
         boundary.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(p.psgc); } });
         boundary.addEventListener('pointerenter', () => { hovered = p.psgc; preview(); }); boundary.addEventListener('pointerleave', () => { hovered = null; preview(); });
