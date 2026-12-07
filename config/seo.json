@@ -1,0 +1,11 @@
+{
+  "site_name": "Better Pangasinan",
+  "site_url": "https://betterpangasinan.org",
+  "site_description": "An independent civic technology portal helping people explore sourced public information about Pangasinan.",
+  "language": "en",
+  "publisher_name": "Better Pangasinan",
+  "publisher_url": "https://betterpangasinan.org",
+  "github_url": "https://github.com/jadolation/betterPangasinan",
+  "default_og_image": "/assets/hero-cover-photo.png",
+  "social_links": []
+}

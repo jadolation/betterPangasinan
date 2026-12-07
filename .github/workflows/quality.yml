@@ -34,3 +34,9 @@ jobs:
 
       - name: Validate production build
         run: python build.py --no-root-compatibility
+
+      - name: Validate SEO output
+        run: python -m scripts.seo.validation public
+
+      - name: Run SEO tests
+        run: python -m pytest tests/seo -q
