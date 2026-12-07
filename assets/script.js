@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', function () {
    var form = document.querySelector('#lgu-search');
    if (!form) return;
    function element(tag, text, className) { var node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
+   var betterLguPortals = { '0105528000': 'https://bettermapandan.org/' };
    function lguIcon(classification) { var icon = element('span', undefined, 'lgu-card-icon'); icon.setAttribute('aria-hidden', 'true'); icon.innerHTML = classification === 'city' ? '<svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12H4Z"/><path d="M8 20v-6h8v6M8 10h.01M12 10h.01M16 10h.01"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v10M9 10v10M15 10v10M19 10v10M3 20h18M4 10l8-6 8 6"/></svg>'; return icon; }
   Promise.all([
     fetch('data/public.json').then(function (response) { if (!response.ok) throw new Error('Unavailable'); return response.json(); }),
@@ -44,7 +45,8 @@ document.addEventListener('DOMContentLoaded', function () {
          var card = element('article', undefined, 'card lgu-directory-card');
          var heading = element('div', undefined, 'lgu-card-heading'); heading.append(lguIcon(record.classification), element('span', record.classification === 'city' ? 'City' : 'Municipality', 'badge')); card.append(heading, element('h2', record.name));
         card.append(element('p', record.population == null ? 'Population not supplied' : Number(record.population).toLocaleString('en-PH') + ' people / ' + (record.population_reference_date || record.reporting_period || 'reference not supplied').slice(0, 4)));
-        var link = element('a', 'View profile', 'card-link'); link.href = 'lgu.html?id=' + encodeURIComponent(record.id); card.append(link);
+         var link = element('a', 'View profile', 'card-link'); link.href = 'lgu.html?id=' + encodeURIComponent(record.id); card.append(link);
+         if (betterLguPortals[record.psgc]) { var portal = element('a', 'Open Better LGU portal', 'lgu-portal-link'); portal.href = betterLguPortals[record.psgc]; portal.target = '_blank'; portal.rel = 'noopener noreferrer'; card.append(portal); }
         var details = element('details'); details.append(element('summary', 'Source and geographic code'));
         details.append(element('p', 'Official geographic code (PSGC): ' + (record.psgc || 'Not supplied'), 'source-line'));
         if (record.population_reference_date) details.append(element('p', 'Population reference: ' + record.population_reference_date, 'source-line'));

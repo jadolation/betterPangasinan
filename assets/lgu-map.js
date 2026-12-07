@@ -3,6 +3,7 @@
   'use strict';
   const ns = 'http://www.w3.org/2000/svg', instances = new WeakMap();
   let shared, leadership, sequence = 0;
+  const betterPortalPsgcs = new Set(['0105528000']);
   function loadLeadership() {
     if (!leadership) leadership = fetch('data/government-leadership.json').then(response => response.ok ? response.json() : null).catch(() => null);
     return leadership;
@@ -40,7 +41,7 @@
       const records = collection.features.map(f => {
         const record = byCode.get(f.properties.psgc);
         if (!record || record.id !== f.properties.id) throw new Error('Unmatched geometry');
-        return { ...record, geography: { ...f.properties }, path: polygons(f.geometry).map(poly => poly.map(ring => `M${ring.map(project).join('L')}Z`).join('')).join('') };
+        return { ...record, hasBetterPortal: betterPortalPsgcs.has(record.psgc), geography: { ...f.properties }, path: polygons(f.geometry).map(poly => poly.map(ring => `M${ring.map(project).join('L')}Z`).join('')).join('') };
       }).sort((a, b) => a.name.localeCompare(b.name));
       return { records, manifest };
     });
@@ -137,7 +138,7 @@
         const active = view === 'districts' ? !!districtFor(code) && districtFor(code).id === districtSelected : code === selected;
         const preview = view === 'districts' ? !!districtFor(code) && districtFor(code).id === districtFor(focused || hovered)?.id : code === (focused || hovered);
         boundary.toggleAttribute('data-selected', active); boundary.toggleAttribute('data-preview', preview); boundary.setAttribute('aria-pressed', String(active));
-        boundary.setAttribute('aria-label', view === 'districts' ? `${districtFor(code)?.name || 'District unavailable'}. ${records.find(p => p.psgc === code).name}. Select district.` : `${records.find(p => p.psgc === code).name}. Select community.`);
+         boundary.setAttribute('aria-label', view === 'districts' ? `${districtFor(code)?.name || 'District unavailable'}. ${records.find(p => p.psgc === code).name}. Select district.` : `${records.find(p => p.psgc === code).name}. ${records.find(p => p.psgc === code).hasBetterPortal ? 'Better LGU portal available. ' : ''}Select community.`);
       }
       container.dataset.mapView = view;
       for (const button of viewButtons) button.setAttribute('aria-pressed', String(button.dataset.mapView === view));
@@ -160,9 +161,10 @@
       if (destroyed) return instance;
       records = data.records; if (!records.some(p => p.psgc === selected)) selected = null;
       for (const p of records) {
-        const boundary = document.createElementNS(ns, 'a'); boundary.setAttribute('href', profile(p)); boundary.setAttribute('role', 'button'); boundary.setAttribute('tabindex', '0'); boundary.setAttribute('aria-label', `${p.name}. Select community.`); boundary.dataset.psgc = p.psgc;
+         const boundary = document.createElementNS(ns, 'a'); boundary.setAttribute('href', profile(p)); boundary.setAttribute('role', 'button'); boundary.setAttribute('tabindex', '0'); boundary.setAttribute('aria-label', `${p.name}. ${p.hasBetterPortal ? 'Better LGU portal available. ' : ''}Select community.`); boundary.dataset.psgc = p.psgc;
         const path = document.createElementNS(ns, 'path'); path.setAttribute('d', p.path); path.setAttribute('fill-rule', 'evenodd');
-        const title = document.createElementNS(ns, 'title'); title.textContent = p.name; path.append(title); boundary.append(path); svg.append(boundary); boundaries.set(p.psgc, boundary);
+         const title = document.createElementNS(ns, 'title'); title.textContent = p.name; path.append(title); boundary.append(path); svg.append(boundary); boundaries.set(p.psgc, boundary);
+         if (p.hasBetterPortal) { boundary.dataset.portal = 'true'; const box = path.getBBox(); const marker = document.createElementNS(ns, 'g'); marker.setAttribute('class', 'lgu-portal-marker'); marker.setAttribute('transform', `translate(${box.x + box.width / 2} ${box.y + box.height / 2})`); marker.innerHTML = '<title>Better LGU portal available</title><circle r="15"/><path d="M0-24v6M0 18v6M-24 0h6M18 0h6M-17-17l4 4M13 13l4 4M17-17l-4 4M-13 13l-4 4"/><circle r="7"/>'; boundary.append(marker); }
         boundary.addEventListener('click', event => { event.preventDefault(); activate(p.psgc); });
         boundary.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(p.psgc); } });
         boundary.addEventListener('pointerenter', () => { hovered = p.psgc; preview(); }); boundary.addEventListener('pointerleave', () => { hovered = null; preview(); });
