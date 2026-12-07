@@ -294,7 +294,8 @@ def build(mode: str = "production", output: Path | None = None, data_dir: Path |
         if locale_path.exists() and re.search(r"\{\{t:[^}]+\}\}", localized):
             raise ValueError(f"Missing English translation in {page_path.name}")
         rendered[page_path.name] = localized.replace("</head>", f'<meta name="data-mode" content="{mode}">\n</head>')
-        if meta.get("indexable", "true").lower() != "false": sitemap_routes.append(route)
+        if meta.get("indexable", "true").lower() != "false":
+            sitemap_routes.append(route)
 
     # Emit one crawlable, source-grounded profile route per reviewed LGU.
     generated_slugs = set()
