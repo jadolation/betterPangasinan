@@ -72,13 +72,19 @@
 
 <section class="section home-snapshot home-transparency" id="transparency-snapshot"><div class="wrap">
   <div class="home-snapshot-heading"><span class="section-eyebrow">Public records, with context</span><h2>Follow the public budget.</h2><p>Explore budget proposals, historical appropriations, and the records behind them.</p></div>
+  <div class="home-transparency-layout">
   <div class="home-transparency-grid">
     <a class="home-feature" href="national-budget.html"><span class="home-feature-index" aria-hidden="true">01</span><h3>2027 Budget Proposals</h3><p>Compare published national budget proposals.</p><span class="home-feature-metric" data-home-metric="budget" hidden></span></a>
     <a class="home-feature" href="historical-budget.html"><span class="home-feature-index" aria-hidden="true">02</span><h3>Historical Budgets</h3><p>Explore national appropriations from 2020-2026.</p><span class="home-feature-metric" data-home-metric="historical" hidden></span></a>
   </div>
-  <div class="home-snapshot-actions"><a class="btn btn-primary" href="transparency.html">Explore Transparency</a><a href="national-budget.html">View 2027 Budget</a></div>
-  <p class="home-snapshot-note">Budget proposals and appropriations are not actual spending. <a href="methodology.html#national-budget-methodology">About the sources</a>.</p>
+  <aside class="home-transparency-rail"><div class="home-snapshot-actions"><a class="btn btn-primary" href="transparency.html">Explore Transparency</a><a href="national-budget.html">View 2027 Budget</a></div><p class="home-snapshot-note">Budget proposals and appropriations are not actual spending. <a href="methodology.html#national-budget-methodology">About the sources</a>.</p></aside>
+  </div>
 </div></section>
+
+<link rel="stylesheet" href="assets/leaflet/leaflet.css">
+<link rel="stylesheet" href="assets/project-locations.css">
+<section class="section home-project-map"><div class="wrap"><div class="home-project-map-heading"><div><span class="section-eyebrow">Published project locations</span><h2>See the records on a map.</h2><p>Browse the geographic view, source warnings, and original coordinates without treating a location as proof of responsibility.</p></div><a class="btn btn-primary" href="map.html">Explore project map</a></div><div class="home-project-map-frame"><div id="home-project-map" aria-label="Published project location overview"></div><p id="home-project-map-status" class="home-project-map-status" role="status" aria-live="polite">Loading published project locations.</p></div></div></section>
+<script src="assets/leaflet/leaflet.js" defer></script><script src="assets/home-project-map.js" defer></script>
 
 <section class="section home-snapshot home-government" id="government-snapshot"><div class="wrap home-government-layout">
   <div class="home-snapshot-heading"><span class="section-eyebrow">Your government, closer</span><h2>Find the public information you need.</h2><p>Explore government offices, public services, and contacts across Pangasinan.</p><div class="home-snapshot-actions"><a class="btn btn-primary" href="government.html">Explore Government</a><a href="hospitals.html">Hospitals &amp; Emergency</a></div><p class="home-snapshot-note"><a href="https://www.pangasinan.gov.ph/" rel="noopener noreferrer">Official provincial website</a> / <a href="volunteer.html">Get involved</a></p></div>
