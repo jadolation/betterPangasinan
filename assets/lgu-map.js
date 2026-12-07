@@ -1,9 +1,9 @@
 /* All maps share one local source load and one stable projection. */
 (() => {
   'use strict';
-  const ns = 'http://www.w3.org/2000/svg', instances = new WeakMap();
+  const ns = 'http://www.w3.org/2000/svg', xlink = 'http://www.w3.org/1999/xlink', instances = new WeakMap();
   let shared, leadership, sequence = 0;
-  const betterPortalPsgcs = new Set(['0105528000']);
+  const betterPortalPsgcs = new Set(['0105503000','0105504000','0105511000','0105528000','0105531000','0105532000']);
   function loadLeadership() {
     if (!leadership) leadership = fetch('data/government-leadership.json').then(response => response.ok ? response.json() : null).catch(() => null);
     return leadership;
@@ -164,7 +164,7 @@
          const boundary = document.createElementNS(ns, 'a'); boundary.setAttribute('href', profile(p)); boundary.setAttribute('role', 'button'); boundary.setAttribute('tabindex', '0'); boundary.setAttribute('aria-label', `${p.name}. ${p.hasBetterPortal ? 'Better LGU portal available. ' : ''}Select community.`); boundary.dataset.psgc = p.psgc;
         const path = document.createElementNS(ns, 'path'); path.setAttribute('d', p.path); path.setAttribute('fill-rule', 'evenodd');
          const title = document.createElementNS(ns, 'title'); title.textContent = p.name; path.append(title); boundary.append(path); svg.append(boundary); boundaries.set(p.psgc, boundary);
-         if (p.hasBetterPortal) { boundary.dataset.portal = 'true'; const box = path.getBBox(); const marker = document.createElementNS(ns, 'g'); marker.setAttribute('class', 'lgu-portal-marker'); marker.setAttribute('transform', `translate(${box.x + box.width / 2} ${box.y + box.height / 2})`); marker.innerHTML = '<title>Better LGU portal available</title><circle r="15"/><path d="M0-24v6M0 18v6M-24 0h6M18 0h6M-17-17l4 4M13 13l4 4M17-17l-4 4M-13 13l-4 4"/><circle r="7"/>'; boundary.append(marker); }
+         if (p.hasBetterPortal) { boundary.dataset.portal = 'true'; const box = path.getBBox(); const cx = box.x + box.width / 2, cy = box.y + box.height / 2; const marker = document.createElementNS(ns, 'image'); marker.setAttribute('href', 'assets/portal-emblem.png'); marker.setAttributeNS(xlink, 'href', 'assets/portal-emblem.png'); marker.setAttribute('width', '40'); marker.setAttribute('height', '40'); marker.setAttribute('x', '0'); marker.setAttribute('y', '0'); marker.setAttribute('transform', `translate(${cx - 20},${cy - 20})`); marker.setAttribute('class', 'lgu-portal-marker'); const title = document.createElementNS(ns, 'title'); title.textContent = 'Better LGU portal available'; marker.append(title); boundary.append(marker); }
         boundary.addEventListener('click', event => { event.preventDefault(); activate(p.psgc); });
         boundary.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(p.psgc); } });
         boundary.addEventListener('pointerenter', () => { hovered = p.psgc; preview(); }); boundary.addEventListener('pointerleave', () => { hovered = null; preview(); });

@@ -18,7 +18,7 @@
 .municipality-map svg a:hover path,.municipality-map svg a:focus path,.municipality-map [data-selected] path,.municipality-map [data-preview] path{fill:var(--map-gold);stroke:var(--map-blue);stroke-width:2}
 .municipality-map svg a:focus{outline:none}
 .municipality-map svg a:focus-visible path{stroke:#101d30;stroke-width:3}
-.municipality-map svg a[data-portal="true"] path{stroke:var(--gold);stroke-width:2}.municipality-map svg .lgu-portal-marker{fill:var(--gold);stroke:var(--blue-deep);stroke-width:1.5;pointer-events:none}.municipality-map svg .lgu-portal-marker path{fill:none;stroke:var(--blue-deep);stroke-width:2}.municipality-map svg .lgu-portal-marker circle:last-child{fill:var(--blue-deep);stroke:none}
+.municipality-map svg a[data-portal="true"] path{stroke:var(--gold);stroke-width:2}.municipality-map svg image.lgu-portal-marker{pointer-events:none}
 .municipality-map [data-map-detail]{min-width:0;padding:1.5rem;background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--map-gold);border-radius:var(--radius)}
 .municipality-map [data-map-detail] h3{color:var(--map-blue);font-size:1.8rem;margin:.6rem 0 1.3rem;overflow-wrap:anywhere}
 .municipality-map-kicker{text-transform:uppercase;letter-spacing:.1em;font-size:.75rem;font-weight:800;color:var(--map-blue)}

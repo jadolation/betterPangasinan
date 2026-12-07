@@ -24,7 +24,7 @@ document.addEventListener('DOMContentLoaded', function () {
    var form = document.querySelector('#lgu-search');
    if (!form) return;
    function element(tag, text, className) { var node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
-   var betterLguPortals = { '0105528000': 'https://bettermapandan.org/' };
+   var betterLguPortals = { '0105503000': 'https://betternalaminoscity.org/', '0105504000': 'https://betteralcala.org/', '0105511000': 'https://betterbayambang.vercel.app/', '0105528000': 'https://bettermapandan.org/', '0105531000': 'https://betterrosales.org/', '0105532000': 'https://bettersancarlos.vercel.app/' };
    function lguIcon(classification) { var icon = element('span', undefined, 'lgu-card-icon'); icon.setAttribute('aria-hidden', 'true'); icon.innerHTML = classification === 'city' ? '<svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12H4Z"/><path d="M8 20v-6h8v6M8 10h.01M12 10h.01M16 10h.01"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v10M9 10v10M15 10v10M19 10v10M3 20h18M4 10l8-6 8 6"/></svg>'; return icon; }
   Promise.all([
     fetch('data/public.json').then(function (response) { if (!response.ok) throw new Error('Unavailable'); return response.json(); }),
