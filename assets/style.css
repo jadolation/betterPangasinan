@@ -84,8 +84,10 @@
 .lgu-card-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
 .lgu-directory-card h2 { margin: 0 0 12px; font-size: 22px; line-height: 1.25; }
 .lgu-directory-card > p { margin: 0 0 16px; font: 15px/1.6 var(--font-display); color: var(--ink-soft); }
+.lgu-card-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 20px; }
+.lgu-card-actions .card-link { margin-top: 0; }
 .lgu-directory-card .card-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.lgu-portal-link { display: inline-flex; align-items: center; width: fit-content; min-height: 34px; margin-top: 6px; padding: 6px 9px; border: 1px solid var(--gold-ink); border-radius: var(--radius-pill); background: var(--gold-soft); color: var(--gold-ink); font: 700 12px var(--font-display); text-decoration: none; }
+.lgu-portal-link { display: inline-flex; align-items: center; width: fit-content; min-height: 36px; padding: 7px 10px; border: 1px solid var(--gold-ink); border-radius: var(--radius-pill); background: var(--gold-soft); color: var(--gold-ink); font: 700 12px var(--font-display); text-decoration: none; }
 .lgu-portal-link:hover { background: var(--gold); color: var(--ink); text-decoration: none; }
 .province-source-details { margin-block: 16px; font: 14px/1.6 var(--font-display); }
 .province-source-details summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: var(--blue-deep); }
@@ -214,13 +216,27 @@ p {
   padding: 0 24px;
 }
 
+/* ---------- Emergency ticker ---------- */
+
+.emergency-banner { --emergency-banner-height: 52px; position: sticky; top: 0; z-index: 50; height: var(--emergency-banner-height); overflow: hidden; background: #b92f2a; color: #fff; font: 600 14px/1.2 var(--font-display); }
+.emergency-banner-viewport { display: flex; align-items: center; min-height: 52px; overflow: hidden; }
+.emergency-banner-track { display: flex; width: max-content; animation: emergency-banner-scroll 48s linear infinite; }
+.emergency-banner-group { display: flex; align-items: center; flex: 0 0 auto; }
+.emergency-banner-item { display: inline-flex; align-items: center; gap: 8px; padding: 0 30px; white-space: nowrap; border-right: 1px solid rgba(255,255,255,.35); }
+.emergency-banner-item strong { font-weight: 700; }
+.emergency-banner-item a { color: #fff; text-decoration: none; font-weight: 700; }
+.emergency-banner-item a:hover { color: #ffe28a; text-decoration: underline; }
+.emergency-banner-911 { padding-left: 24px; }
+@keyframes emergency-banner-scroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .emergency-banner-viewport { overflow-x: auto; } .emergency-banner-track { animation: none; } }
+
 /* ---------- Header / nav ---------- */
 
 .site-header {
   background: var(--paper);
   border-bottom: 3px solid var(--blue-deep);
   position: sticky;
-  top: 0;
+  top: var(--emergency-banner-height, 52px);
   z-index: 40;
 }
 
@@ -483,7 +499,13 @@ p {
 .page-hero::before { right: 6%; bottom: 4px; }
 .page-hero.explore-hero::before,
 .page-hero.about-hero::before { top: 0; right: -5%; bottom: 0; width: min(72vw, 900px); background: url("hero-boats.png") right center / contain no-repeat; opacity: .18; }
+.page-hero.government-hero::before,
+.page-hero.project-locations-hero::before,
+.transparency .tp-header::before,
+.historical-budget-hero::before { top: 0; right: 0; bottom: 0; width: min(68vw, 920px); background: url("capitol-building.png") right bottom / contain no-repeat; opacity: .28; }
 .wave-hero { position: relative; isolation: isolate; background: var(--blue-deep); color: #fff; padding: 32px 0 80px; }
+.wave-hero.historical-budget-hero::before,
+.transparency .tp-header::before { top: 0; right: 0; bottom: 0; width: min(68vw, 920px); background: url("capitol-building.png") right bottom / contain no-repeat; opacity: .28; }
 .wave-hero h1 { color: #fff; font-size: clamp(27px, 3.6vw, 38px); margin-bottom: 12px; }
 .wave-hero p { color: #e3ecf8; max-width: 76ch; margin-bottom: 0; }
 .wave-hero a { color: var(--gold); }

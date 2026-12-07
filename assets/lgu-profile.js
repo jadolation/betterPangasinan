@@ -203,6 +203,27 @@
       card.append(evidence(row, model)); target.append(card);
     }
   }
+  function renderOfficial(model) {
+    const target = byId('official'); target.replaceChildren();
+    const lgu = model.lgu;
+    const value = field => field && typeof field === 'object' && 'value' in field ? field.value : field;
+    const cards = [];
+    for (const [key, label] of [['website', 'Official LGU website'], ['facebook', 'Official Facebook page']]) {
+      const url = value(lgu[key]);
+      const link = typeof url === 'string' ? sourceLink(url, `Open ${label.toLowerCase()}`) : null;
+      if (link) { const card = el('article', undefined, 'lgu-official-card'); card.append(el('strong', label), link); cards.push(card); }
+    }
+    const address = value(lgu.address);
+    if (typeof address === 'string' && address.trim()) { const card = el('article', undefined, 'lgu-official-card'); card.append(el('strong', 'Municipal hall address'), el('p', address)); cards.push(card); }
+    const contact = value(lgu.contact);
+    if (contact && typeof contact === 'object') {
+      const lines = [...(Array.isArray(contact.phones) ? contact.phones.map(item => typeof item === 'string' ? item : item.number) : []), ...(Array.isArray(contact.emails) ? contact.emails : [])].filter(Boolean);
+      if (lines.length) { const card = el('article', undefined, 'lgu-official-card'); card.append(el('strong', 'Public contacts')); for (const line of lines) card.append(el('p', line)); cards.push(card); }
+    }
+    if (cards.length) { const grid = el('div', undefined, 'lgu-official-grid'); grid.append(...cards); target.append(grid); }
+    else target.append(el('p', 'No reviewed official website, address, or contact details are available for this LGU yet.', 'lgu-notice'));
+    const note = el('p', 'Crawler-derived contact fields remain unavailable until a captured run is reviewed and approved. Better LGU portal links are maintained separately above.', 'lgu-caption'); target.append(note);
+  }
   function renderSources(model) {
     const target = byId('sources'); target.replaceChildren();
     const referenced = new Set(model.lgu.source_ids || []);
@@ -273,7 +294,7 @@
       if (lgu.psgc && window.createMunicipalityMap) mapReady = window.createMunicipalityMap({ container: byId('map'), mode: 'profile', selectedPsgc: lgu.psgc,
         onSelect: row => { if (row?.psgc && row.psgc !== lgu.psgc) location.href = `lgu.html?id=${encodeURIComponent(row.id)}`; } }).ready;
       else byId('map').textContent = 'A linked municipality geometry is not available.';
-      renderStatistics(model); renderBarangays(model); renderFinances(model); renderProjects(model); renderGovernment(model); renderSources(model);
+       renderStatistics(model); renderBarangays(model); renderFinances(model); renderProjects(model); renderGovernment(model); renderOfficial(model); renderSources(model);
        const sectionLinks = [...host.querySelectorAll('[data-local-section-nav] a')];
        const setActiveSection = name => sectionLinks.forEach(anchor => { if (anchor.hash === name) anchor.setAttribute('aria-current', 'location'); else anchor.removeAttribute('aria-current'); });
        function activeSection() { setActiveSection(location.hash || '#overview'); }

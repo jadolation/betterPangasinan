@@ -4,6 +4,7 @@
   const ns = 'http://www.w3.org/2000/svg', xlink = 'http://www.w3.org/1999/xlink', instances = new WeakMap();
   let shared, leadership, sequence = 0;
   const betterPortalPsgcs = new Set(['0105503000','0105504000','0105511000','0105528000','0105531000','0105532000']);
+  const betterLguPortals = { '0105503000': 'https://betternalaminoscity.org/', '0105504000': 'https://betteralcala.org/', '0105511000': 'https://betterbayambang.vercel.app/', '0105528000': 'https://bettermapandan.org/', '0105531000': 'https://betterrosales.org/', '0105532000': 'https://bettersancarlos.vercel.app/' };
   function loadLeadership() {
     if (!leadership) leadership = fetch('data/government-leadership.json').then(response => response.ok ? response.json() : null).catch(() => null);
     return leadership;
@@ -23,6 +24,17 @@
   }
   const profile = p => `lgu.html?id=${encodeURIComponent(p.id)}`;
   const polygons = g => g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+  function polygonCenter(geometry) {
+    return polygons(geometry).map(polygon => {
+      const ring = polygon[0];
+      let area = 0, x = 0, y = 0;
+      for (let i = 0; i < ring.length - 1; i++) {
+        const cross = ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
+        area += cross; x += (ring[i][0] + ring[i + 1][0]) * cross; y += (ring[i][1] + ring[i + 1][1]) * cross;
+      }
+      return { area: Math.abs(area), point: area ? [x / (3 * area), y / (3 * area)] : ring[0] };
+    }).sort((a, b) => b.area - a.area)[0].point;
+  }
   function load() {
     if (!shared) shared = Promise.all(['data/lgus.json', 'data/geography/municipalities.geojson', 'data/geography/manifest.json'].map(async url => {
       const response = await fetch(url);
@@ -37,11 +49,12 @@
       const cosine = Math.cos(16 * Math.PI / 180);
       const scale = Math.min(920 / ((xmax - xmin) * cosine), 620 / (ymax - ymin));
       const left = (960 - (xmax - xmin) * cosine * scale) / 2, top = (660 - (ymax - ymin) * scale) / 2;
-      const project = p => `${left + (p[0] - xmin) * cosine * scale},${top + (ymax - p[1]) * scale}`;
+       const projectPoint = p => ({ x: left + (p[0] - xmin) * cosine * scale, y: top + (ymax - p[1]) * scale });
+       const project = p => { const point = projectPoint(p); return `${point.x},${point.y}`; };
       const records = collection.features.map(f => {
         const record = byCode.get(f.properties.psgc);
         if (!record || record.id !== f.properties.id) throw new Error('Unmatched geometry');
-        return { ...record, hasBetterPortal: betterPortalPsgcs.has(record.psgc), geography: { ...f.properties }, path: polygons(f.geometry).map(poly => poly.map(ring => `M${ring.map(project).join('L')}Z`).join('')).join('') };
+         return { ...record, hasBetterPortal: betterPortalPsgcs.has(record.psgc), geography: { ...f.properties }, markerPoint: projectPoint(polygonCenter(f.geometry)), path: polygons(f.geometry).map(poly => poly.map(ring => `M${ring.map(project).join('L')}Z`).join('')).join('') };
       }).sort((a, b) => a.name.localeCompare(b.name));
       return { records, manifest };
     });
@@ -119,9 +132,11 @@
       const facts = node('dl', undefined, detail);
       for (const [label, value] of [['2024 population', Number.isSafeInteger(record.population) ? record.population.toLocaleString('en-PH') : 'Not available'], ['Classification', record.classification === 'city' ? 'City' : 'Municipality'], ['Barangays', record.geography.barangay_count == null ? 'Not available' : String(record.geography.barangay_count)], ['PSGC', record.psgc]]) { node('dt', label, facts); node('dd', value, facts); }
       node('p', `Population reference: ${record.population_reference_date}. PSGC listing: ${record.psgc_release}. Barangay counts use the attributed reference snapshot.`, detail).className = 'municipality-map-note';
-      const link = node('a', 'View Profile', detail, 'data-map-profile'); link.href = profile(record); link.className = 'btn btn-primary';
-      const district = districtFor(record.psgc);
-      if (district) { node('h4', district.name, detail); officialLinks(district, detail); }
+       const actions = node('div', undefined, detail); actions.className = 'municipality-map-actions';
+       const link = node('a', 'View Profile', actions, 'data-map-profile'); link.href = profile(record); link.className = 'btn btn-primary';
+       if (betterLguPortals[record.psgc]) { const portal = node('a', 'Open Better LGU portal', actions); portal.href = betterLguPortals[record.psgc]; portal.target = '_blank'; portal.rel = 'noopener noreferrer'; portal.className = 'btn btn-outline'; }
+       const district = districtFor(record.psgc);
+       if (district) { node('h4', district.name, detail).className = 'municipality-map-district-heading'; officialLinks(district, detail); }
     }
     function options() {
       selector.replaceChildren(); node('option', view === 'districts' ? 'Choose a district' : 'Choose a community', selector).value = '';
@@ -164,7 +179,7 @@
          const boundary = document.createElementNS(ns, 'a'); boundary.setAttribute('href', profile(p)); boundary.setAttribute('role', 'button'); boundary.setAttribute('tabindex', '0'); boundary.setAttribute('aria-label', `${p.name}. ${p.hasBetterPortal ? 'Better LGU portal available. ' : ''}Select community.`); boundary.dataset.psgc = p.psgc;
         const path = document.createElementNS(ns, 'path'); path.setAttribute('d', p.path); path.setAttribute('fill-rule', 'evenodd');
          const title = document.createElementNS(ns, 'title'); title.textContent = p.name; path.append(title); boundary.append(path); svg.append(boundary); boundaries.set(p.psgc, boundary);
-         if (p.hasBetterPortal) { boundary.dataset.portal = 'true'; const box = path.getBBox(); const cx = box.x + box.width / 2, cy = box.y + box.height / 2; const marker = document.createElementNS(ns, 'image'); marker.setAttribute('href', 'assets/portal-emblem.png'); marker.setAttributeNS(xlink, 'href', 'assets/portal-emblem.png'); marker.setAttribute('width', '40'); marker.setAttribute('height', '40'); marker.setAttribute('x', '0'); marker.setAttribute('y', '0'); marker.setAttribute('transform', `translate(${cx - 20},${cy - 20})`); marker.setAttribute('class', 'lgu-portal-marker'); const title = document.createElementNS(ns, 'title'); title.textContent = 'Better LGU portal available'; marker.append(title); boundary.append(marker); }
+         if (p.hasBetterPortal) { boundary.dataset.portal = 'true'; const marker = document.createElementNS(ns, 'image'); marker.setAttribute('href', 'assets/portal-emblem.png'); marker.setAttributeNS(xlink, 'href', 'assets/portal-emblem.png'); marker.setAttribute('width', '40'); marker.setAttribute('height', '40'); marker.setAttribute('x', '0'); marker.setAttribute('y', '0'); marker.setAttribute('transform', `translate(${p.markerPoint.x - 20},${p.markerPoint.y - 20})`); marker.setAttribute('class', 'lgu-portal-marker'); const title = document.createElementNS(ns, 'title'); title.textContent = 'Better LGU portal available'; marker.append(title); boundary.append(marker); }
         boundary.addEventListener('click', event => { event.preventDefault(); activate(p.psgc); });
         boundary.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); activate(p.psgc); } });
         boundary.addEventListener('pointerenter', () => { hovered = p.psgc; preview(); }); boundary.addEventListener('pointerleave', () => { hovered = null; preview(); });
