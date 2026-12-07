@@ -485,7 +485,13 @@ p {
 .page-hero::before { right: 6%; bottom: 4px; }
 .page-hero.explore-hero::before,
 .page-hero.about-hero::before { top: 0; right: -5%; bottom: 0; width: min(72vw, 900px); background: url("hero-boats.png") right center / contain no-repeat; opacity: .18; }
+.page-hero.government-hero::before,
+.page-hero.project-locations-hero::before,
+.transparency .tp-header::before,
+.historical-budget-hero::before { top: 0; right: 0; bottom: 0; width: min(68vw, 920px); background: url("capitol-building.png") right bottom / contain no-repeat; opacity: .28; }
 .wave-hero { position: relative; isolation: isolate; background: var(--blue-deep); color: #fff; padding: 32px 0 80px; }
+.wave-hero.historical-budget-hero::before,
+.transparency .tp-header::before { top: 0; right: 0; bottom: 0; width: min(68vw, 920px); background: url("capitol-building.png") right bottom / contain no-repeat; opacity: .28; }
 .wave-hero h1 { color: #fff; font-size: clamp(27px, 3.6vw, 38px); margin-bottom: 12px; }
 .wave-hero p { color: #e3ecf8; max-width: 76ch; margin-bottom: 0; }
 .wave-hero a { color: var(--gold); }
