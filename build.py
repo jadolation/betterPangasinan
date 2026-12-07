@@ -24,6 +24,10 @@ from scripts.site_data import publication_payloads
 from scripts.lgu_profiles import publication_payloads as profile_payloads
 from scripts.home_snapshot import publication_payload as home_payload
 from scripts.national_budget.geographic_audit import publication_payload as location_payload
+from scripts.seo.metadata import load_config as load_seo_config, meta_head as seo_head
+from scripts.seo.structured_data import website as seo_website, organization as seo_organization, page as seo_page, lgu as seo_lgu
+from scripts.seo.sitemap import render as render_sitemap
+from scripts.seo.ai_discovery import render as render_llms
 
 ROOT = Path(__file__).resolve().parent
 SRC_PAGES = ROOT / "src" / "pages"
@@ -246,6 +250,7 @@ def build(mode: str = "production", output: Path | None = None, data_dir: Path |
     base = (SRC_PARTIALS / "base.html").read_text()
     header = (SRC_PARTIALS / "header.html").read_text()
     footer = fill((SRC_PARTIALS / "footer.html").read_text(), SITE_CONFIG)
+    seo_config = load_seo_config(ROOT)
 
     page_files = sorted(SRC_PAGES.glob("*.html"))
     if not page_files:
@@ -265,8 +270,11 @@ def build(mode: str = "production", output: Path | None = None, data_dir: Path |
         return result
 
     rendered = {}
+    sitemap_routes = []
     for page_path in page_files:
         meta, body = parse_page(page_path.read_text())
+        route = page_path.name
+        structured = [seo_organization(seo_config), seo_website(seo_config), seo_page(seo_config, meta, route, collection=meta.get("seo_type") == "CollectionPage", about=meta.get("seo_type") == "AboutPage")]
         rendered_html = fill(
             base,
             {
@@ -275,6 +283,7 @@ def build(mode: str = "production", output: Path | None = None, data_dir: Path |
                 "HEADER": header,
                 "SECTION_NAV": render_section_nav(meta),
                 "PROJECT_LOCATION_INDEX": json.dumps(location_index, ensure_ascii=True, sort_keys=True).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026"),
+                "SEO_HEAD": seo_head(seo_config, meta, route, structured),
                 "BODY": body,
                 "FOOTER": footer,
             },
@@ -285,6 +294,24 @@ def build(mode: str = "production", output: Path | None = None, data_dir: Path |
         if locale_path.exists() and re.search(r"\{\{t:[^}]+\}\}", localized):
             raise ValueError(f"Missing English translation in {page_path.name}")
         rendered[page_path.name] = localized.replace("</head>", f'<meta name="data-mode" content="{mode}">\n</head>')
+        if meta.get("indexable", "true").lower() != "false": sitemap_routes.append(route)
+
+    # Emit one crawlable, source-grounded profile route per reviewed LGU.
+    generated_slugs = set()
+    for record in data.get("lgus", []):
+        slug = re.sub(r"[^a-z0-9]+", "-", record["name"].lower()).strip("-")
+        route = f"lgu-{slug}.html"
+        if route in rendered or route in generated_slugs:
+            raise ValueError(f"LGU SEO slug collision: {route}")
+        generated_slugs.add(route)
+        meta = {"title": f"{record['name']} | Better Pangasinan", "description": f"Population, barangays and source-linked public information for {record['name']}, Pangasinan.", "seo_type": "AboutPage"}
+        population = record.get("population")
+        population_text = f"{population:,}" if isinstance(population, int) else "Not available"
+        body = f'''<section class="page-hero"><div class="wrap"><span class="eyebrow">Explore Pangasinan / Local government</span><h1>{html.escape(record["name"])}</h1><p class="lede">{html.escape((record.get("classification") or "Local government").title())} in Pangasinan, with source-linked population and public information.</p></div></section>
+<section class="section"><div class="wrap"><div class="province-kpis"><div class="province-kpi"><span>Population</span><strong>{html.escape(population_text)}</strong><small>Reference: {html.escape(record.get("population_reference_date") or "Not supplied")}</small></div><div class="province-kpi"><span>Classification</span><strong>{html.escape((record.get("classification") or "Not supplied").title())}</strong><small>Published LGU registry</small></div><div class="province-kpi"><span>Official geographic code</span><strong>{html.escape(record.get("psgc") or "Not supplied")}</strong><small>Listing: {html.escape(record.get("psgc_release") or "Not supplied")}</small></div></div><p>This page summarizes the reviewed LGU registry. Interactive sections, barangays and related records are available in the full profile.</p><p><a class="btn btn-primary" href="lgu.html?id={html.escape(record["id"], quote=True)}">Open interactive LGU profile</a> <a href="lgus.html">Browse all LGUs</a></p><details><summary>Sources and limitations</summary><p>Population is a dated observation, not a current estimate. Missing local records are not evidence that no records exist.</p><a href="data/lgus.json">Published LGU registry</a> / <a href="methodology.html">Methodology</a></details></div></section>'''
+        structured = [seo_organization(seo_config), seo_website(seo_config), seo_lgu(seo_config, meta, route, record)]
+        rendered[route] = fill(base, {"TITLE": html.escape(meta["title"], quote=True), "DESCRIPTION": html.escape(meta["description"], quote=True), "HEADER": header, "SECTION_NAV": "", "PROJECT_LOCATION_INDEX": "{}", "SEO_HEAD": seo_head(seo_config, meta, route, structured), "BODY": body, "FOOTER": footer}).replace("</head>", f'<meta name="data-mode" content="{mode}">\n</head>')
+        sitemap_routes.append(route)
     if output.exists() and any(output.iterdir()) and not (output / ".build-output").exists():
         raise ValueError("Refusing to replace a directory not owned by this builder")
     if output.exists():
@@ -330,6 +357,13 @@ def build(mode: str = "production", output: Path | None = None, data_dir: Path |
     if dictionary:
         (output / "locales").mkdir()
         write_json_output(output / "locales" / "en.json", dictionary)
+    (output / "sitemap.xml").write_text(render_sitemap(seo_config, sitemap_routes), encoding="utf-8")
+    (output / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {seo_config['site_url'].rstrip('/')}/sitemap.xml\n", encoding="utf-8")
+    (output / "llms.txt").write_text(render_llms(ROOT), encoding="utf-8")
+    if root_compatibility and mode == "production":
+        atomic_write(ROOT / "sitemap.xml", (output / "sitemap.xml").read_bytes())
+        atomic_write(ROOT / "robots.txt", (output / "robots.txt").read_bytes())
+        atomic_write(ROOT / "llms.txt", (output / "llms.txt").read_bytes())
     print(f"Built {len(rendered)} pages in {output} ({mode}).")
 
 
