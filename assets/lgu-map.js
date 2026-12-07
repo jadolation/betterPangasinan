@@ -4,6 +4,7 @@
   const ns = 'http://www.w3.org/2000/svg', xlink = 'http://www.w3.org/1999/xlink', instances = new WeakMap();
   let shared, leadership, sequence = 0;
   const betterPortalPsgcs = new Set(['0105503000','0105504000','0105511000','0105528000','0105531000','0105532000']);
+  const betterLguPortals = { '0105503000': 'https://betternalaminoscity.org/', '0105504000': 'https://betteralcala.org/', '0105511000': 'https://betterbayambang.vercel.app/', '0105528000': 'https://bettermapandan.org/', '0105531000': 'https://betterrosales.org/', '0105532000': 'https://bettersancarlos.vercel.app/' };
   function loadLeadership() {
     if (!leadership) leadership = fetch('data/government-leadership.json').then(response => response.ok ? response.json() : null).catch(() => null);
     return leadership;
@@ -131,9 +132,11 @@
       const facts = node('dl', undefined, detail);
       for (const [label, value] of [['2024 population', Number.isSafeInteger(record.population) ? record.population.toLocaleString('en-PH') : 'Not available'], ['Classification', record.classification === 'city' ? 'City' : 'Municipality'], ['Barangays', record.geography.barangay_count == null ? 'Not available' : String(record.geography.barangay_count)], ['PSGC', record.psgc]]) { node('dt', label, facts); node('dd', value, facts); }
       node('p', `Population reference: ${record.population_reference_date}. PSGC listing: ${record.psgc_release}. Barangay counts use the attributed reference snapshot.`, detail).className = 'municipality-map-note';
-      const link = node('a', 'View Profile', detail, 'data-map-profile'); link.href = profile(record); link.className = 'btn btn-primary';
-      const district = districtFor(record.psgc);
-      if (district) { node('h4', district.name, detail); officialLinks(district, detail); }
+       const actions = node('div', undefined, detail); actions.className = 'municipality-map-actions';
+       const link = node('a', 'View Profile', actions, 'data-map-profile'); link.href = profile(record); link.className = 'btn btn-primary';
+       if (betterLguPortals[record.psgc]) { const portal = node('a', 'Open Better LGU portal', actions); portal.href = betterLguPortals[record.psgc]; portal.target = '_blank'; portal.rel = 'noopener noreferrer'; portal.className = 'btn btn-outline'; }
+       const district = districtFor(record.psgc);
+       if (district) { node('h4', district.name, detail).className = 'municipality-map-district-heading'; officialLinks(district, detail); }
     }
     function options() {
       selector.replaceChildren(); node('option', view === 'districts' ? 'Choose a district' : 'Choose a community', selector).value = '';
