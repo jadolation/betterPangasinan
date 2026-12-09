@@ -19,7 +19,7 @@
 .municipality-map svg a:hover path,.municipality-map svg a:focus path,.municipality-map [data-selected] path,.municipality-map [data-preview] path{fill:var(--map-gold);stroke:var(--map-blue);stroke-width:2}
 .municipality-map svg a:focus{outline:none}
 .municipality-map svg a:focus-visible path{stroke:#101d30;stroke-width:3}
-.municipality-map svg a[data-portal="true"] path{stroke:var(--gold);stroke-width:2}.municipality-map svg image.lgu-portal-marker{pointer-events:none}
+ .municipality-map svg a[data-portal="true"] path{stroke:var(--gold);stroke-width:2}.municipality-map svg .lgu-portal-marker{pointer-events:none}.municipality-map svg .lgu-portal-marker-blue{display:none}.municipality-map svg a:hover .lgu-portal-marker-white,.municipality-map svg a:focus .lgu-portal-marker-white,.municipality-map svg a[data-selected] .lgu-portal-marker-white,.municipality-map svg a[data-preview] .lgu-portal-marker-white{display:none}.municipality-map svg a:hover .lgu-portal-marker-blue,.municipality-map svg a:focus .lgu-portal-marker-blue,.municipality-map svg a[data-selected] .lgu-portal-marker-blue,.municipality-map svg a[data-preview] .lgu-portal-marker-blue{display:inline}
 .municipality-map [data-map-detail]{min-width:0;padding:1.5rem;background:var(--paper);border:1px solid var(--line);border-top:5px solid var(--map-gold);border-radius:var(--radius)}
 .municipality-map [data-map-detail] h3{color:var(--map-blue);font-size:1.8rem;margin:.6rem 0 1.3rem;overflow-wrap:anywhere}
 .municipality-map-kicker{text-transform:uppercase;letter-spacing:.1em;font-size:.75rem;font-weight:800;color:var(--map-blue)}
@@ -27,6 +27,7 @@
 .municipality-map dt{color:#526479}.municipality-map dd{font-weight:700;margin:0;text-align:right;overflow-wrap:anywhere}
 .municipality-map-note,.municipality-map-credit{font-size:.85rem;line-height:1.6;color:#526479}
 .municipality-map-actions{display:flex;flex-direction:column;align-items:flex-start;gap:.6rem;margin:1.25rem 0 1.5rem}.municipality-map-actions .btn{width:100%;text-align:center}.municipality-map-district-heading{margin:1.5rem 0 .75rem;padding-top:1.25rem;border-top:1px solid var(--line);color:var(--map-blue);font-size:1.05rem;line-height:1.35}.municipality-map [data-map-detail] > p:not(.municipality-map-note){line-height:1.5;margin:.7rem 0}
+.portal-action img { width: 20px; height: 20px; object-fit: contain; }
 .municipality-map details{margin:1rem 0}.municipality-map summary{cursor:pointer;font-weight:700;color:var(--map-blue)}
 .municipality-map [data-map-list]{columns:2;column-gap:2rem;padding-left:1.4rem}
 .municipality-map [data-map-list] li{break-inside:avoid;margin-bottom:.8rem}

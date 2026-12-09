@@ -87,7 +87,7 @@
 .lgu-card-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 20px; }
 .lgu-card-actions .card-link { margin-top: 0; }
 .lgu-directory-card .card-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.lgu-portal-link { display: inline-flex; align-items: center; width: fit-content; min-height: 36px; padding: 7px 10px; border: 1px solid var(--gold-ink); border-radius: var(--radius-pill); background: var(--gold-soft); color: var(--gold-ink); font: 700 12px var(--font-display); text-decoration: none; }
+.lgu-portal-link { display: inline-flex; align-items: center; gap: 8px; width: fit-content; min-height: 36px; padding: 7px 10px; border: 1px solid var(--gold-ink); border-radius: var(--radius-pill); background: var(--gold-soft); color: var(--gold-ink); font: 700 12px var(--font-display); text-decoration: none; }.lgu-portal-link img { width: 20px; height: 20px; object-fit: contain; }
 .lgu-portal-link:hover { background: var(--gold); color: var(--ink); text-decoration: none; }
 .province-source-details { margin-block: 16px; font: 14px/1.6 var(--font-display); }
 .province-source-details summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: var(--blue-deep); }
@@ -754,7 +754,7 @@ p {
 }
 
 .footer-bottom {
-  padding-top: 20px;
+  padding-top: 12px;
   font-size: 13px;
   color: var(--ink-soft);
 }
@@ -762,6 +762,9 @@ p {
 .footer-bottom strong {
   color: var(--ink);
 }
+.bettergov-initiative { display: flex; align-items: center; gap: 12px; margin-top: 0; padding: 16px 0 8px; color: var(--ink-soft); }
+.bettergov-initiative img { flex: 0 0 auto; width: 34px; height: 34px; object-fit: contain; }
+.bettergov-initiative p { margin: 0; font-size: 13px; }
 
 .cost-chip {
   display: inline-block;
