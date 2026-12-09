@@ -18,13 +18,37 @@
     try { if (new URL(url).protocol === 'https:') link.href = url; } catch (_) { /* Invalid source stays plain text. */ }
     return link;
   };
-  fetch(new URL('data/government-leadership.json', document.baseURI)).then(response => {
+  const normalizeName = value => String(value || '').toLowerCase().replace(/^city of\s+/, '').replace(/\s+city$/, '').replace(/^municipality of\s+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+  function boundarySvg(features) {
+    if (!features.length) return null;
+    const rings = features.flatMap(feature => feature.geometry?.type === 'Polygon' ? [feature.geometry.coordinates] : feature.geometry?.type === 'MultiPolygon' ? feature.geometry.coordinates : []);
+    const points = rings.flatMap(polygon => polygon.flatMap(ring => ring));
+    if (!points.length) return null;
+    const xs = points.map(point => point[0]), ys = points.map(point => point[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const scale = Math.min(154 / Math.max(maxX - minX, .0001), 94 / Math.max(maxY - minY, .0001));
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 180 120'); svg.setAttribute('aria-hidden', 'true'); svg.classList.add('gd-card-boundary');
+    let pathData = '';
+    rings.forEach(polygon => polygon.forEach(ring => { pathData += `M${ring.map(point => `${82 + (point[0] - (minX + maxX) / 2) * scale},${60 - (point[1] - (minY + maxY) / 2) * scale}`).join('L')}Z`; }));
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', pathData); svg.append(path); return svg;
+  }
+  Promise.all([
+    fetch(new URL('data/government-leadership.json', document.baseURI)),
+    fetch(new URL('data/geography/municipalities.geojson', document.baseURI)).catch(() => null)
+  ]).then(async ([response, geographyResponse]) => {
     if (!response.ok) throw new Error('Directory unavailable');
-    return response.json();
-  }).then(data => {
+    return { data: await response.json(), geography: geographyResponse?.ok ? await geographyResponse.json() : null };
+  }).then(({ data, geography }) => {
     if (data.schema_version !== 1 || !Array.isArray(data.officials) || data.districts?.length !== 6 || !Array.isArray(data.sources) || !Array.isArray(data.pending_positions)) throw new Error('Invalid directory');
     const sources = new Map(data.sources.map(source => [source.id, source]));
     const districts = new Map(data.districts.map(district => [district.id, district]));
+    const geographyFeatures = geography?.features || [];
+    const featuresByName = new Map(geographyFeatures.map(feature => [normalizeName(feature.properties?.name), feature]));
+    const shapeFeatures = official => {
+      if (official.role_type === 'governor' || official.role_type === 'vice_governor') return geographyFeatures;
+      const district = districts.get(official.district_id);
+      return (district?.lgu_names || []).map(name => featuresByName.get(normalizeName(name))).filter(Boolean);
+    };
     data.districts.forEach(district => {
       const option = node('option', district.name);
       option.value = district.id;
@@ -63,7 +87,9 @@
     function card(official, heading = 'h4') {
       const card = node('article', undefined, 'gd-card');
       card.id = `official-${official.id}`;
-       card.append(node('div', official.position, 'gd-role'), node(heading, official.display_name));
+      const boundary = boundarySvg(shapeFeatures(official));
+      if (boundary) card.append(boundary);
+      card.append(node('div', official.position, 'gd-role'), node(heading, official.display_name));
       if (official.full_name !== official.display_name) card.append(node('p', official.full_name));
       (official.additional_roles || []).forEach(role => card.append(node('p', `${role} (user-reviewed role)`)));
       if (official.contacts.telephone) {

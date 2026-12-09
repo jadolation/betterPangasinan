@@ -10,7 +10,8 @@
     population: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 5a3 3 0 0 1 0 6M17 14c2.3.7 4 2.9 4 6"/>',
     barangays: '<path d="M4 20V8l8-5 8 5v12H4Z"/><path d="M8 20v-6h8v6M8 10h.01M12 10h.01M16 10h.01"/>',
     type: '<path d="M3 10h18M5 10v10M9 10v10M15 10v10M19 10v10M3 20h18M4 10l8-6 8 6"/>',
-    statistics: '<path d="M4 19h16M6 17v-5M10 17V7M14 17v-3M18 17V4"/>'
+    statistics: '<path d="M4 19h16M6 17v-5M10 17V7M14 17v-3M18 17V4"/>',
+    district: '<path d="M4 5h16v14H4Z"/><path d="M8 9h8M8 13h5M8 17h3"/>'
   };
   const icon = (name, className) => { const wrapper = el('span', undefined, className); wrapper.setAttribute('aria-hidden', 'true'); wrapper.innerHTML = `<svg viewBox="0 0 24 24">${iconPaths[name] || iconPaths.statistics}</svg>`; return wrapper; };
   const number = value => value == null ? 'Not available' : typeof value === 'number' && Number.isFinite(value) ? value.toLocaleString('en-PH') : String(value);
@@ -78,8 +79,9 @@
     return details;
   }
   function empty(parent, text, href, label) {
-    parent.append(el('p', text));
-    if (href) { const link = el('a', label); link.href = href; parent.append(link); }
+    const card = el('div', undefined, 'lgu-availability'); card.append(el('strong', 'Not available in this collection'), el('p', text));
+    if (href) { const link = el('a', label); link.href = href; card.append(link); }
+    parent.append(card);
   }
   function renderStatistics(model) {
     const target = byId('statistics'); target.replaceChildren();
@@ -134,8 +136,8 @@
   }
   function renderProjects(model) {
     const target = byId('projects'); target.replaceChildren();
-    target.append(el('h3', 'Linked local project records'));
-    if (!model.projects.length && !model.planning.length) target.append(el('p', 'No local project records are linked to this LGU in the collection.'));
+    target.append(el('h3', 'Projects with reviewed locality associations'));
+    if (!model.projects.length && !model.planning.length) target.append(el('div', 'No local project records are linked to this LGU in the collection. Reviewed associations are not inferred from a project title.', 'lgu-availability'));
     for (const row of [...model.projects, ...model.planning]) {
       const card = el('article', undefined, 'lgu-record'); card.append(el('h4', row.name || row.title || row.project_name || 'Local project record'), evidence(row, model)); target.append(card);
     }
@@ -148,8 +150,8 @@
         if (row.has_published_coordinates) { const map = el('a', 'Inspect published coordinates'); map.href = `map.html?project=${encodeURIComponent(row.id)}`; target.append(map); }
       }
     }
-    target.append(el('h3', 'Names to explore in national budgets'));
-    target.append(el('p', 'These are name matches, not confirmed local projects or local funding. Office-wide records are not assigned to this LGU.', 'lgu-notice'));
+    target.append(el('h3', 'Other projects mentioning this community'));
+    target.append(el('p', 'These are title matches, not location-verified local projects or local funding. Office-wide records are not assigned to this LGU.', 'lgu-notice'));
     const discovery = national?.discovery || [];
     if (discovery.length) {
       target.append(el('p', `${national.discovery_count} FY2027 title matches; a preview of ${discovery.length} is shown.`));
@@ -272,8 +274,8 @@
       if (!lgu) { byId('status').replaceChildren(el('p', 'This profile is not available. Choose a published city or municipality.')); const a = el('a', 'Explore LGUs'); a.href = 'lgus.html'; byId('status').append(a); return; }
       const boundary = (geography?.features || []).find(feature => String(feature.properties?.psgc || '') === String(lgu.psgc || ''));
       if (boundary) drawBoundary(boundary, byId('boundary'));
-      byId('name').textContent = lgu.name; document.title = `${lgu.name} | Better Pangasinan`;
-      byId('intro').textContent = 'Your community at a glance, with its local records and original sources.';
+       byId('name').textContent = lgu.name; document.title = `${lgu.name} | Better Pangasinan`;
+       byId('intro').textContent = `Discover ${lgu.name}'s communities, population, local government, infrastructure, and public records.`;
        if (betterLguPortals[lgu.psgc]) { const url = betterLguPortals[lgu.psgc]; const portal = document.createElement('a'); portal.className = 'lgu-portal-link'; portal.href = url; portal.target = '_blank'; portal.rel = 'noopener noreferrer'; const emblem = document.createElement('img'); emblem.src = 'assets/portal-emblem-blue.png'; emblem.alt = ''; emblem.width = 20; emblem.height = 20; emblem.loading = 'lazy'; portal.append(emblem, document.createTextNode('Open Better LGU portal')); byId('intro').after(portal); const section = document.getElementById('better-portal'); const nav = host.querySelector('[data-portal-nav]'); section.hidden = false; nav.hidden = false; section.querySelector('[data-portal-explore]').textContent = lgu.name; section.querySelector('[data-portal-name]').textContent = `Better ${lgu.name}`; section.querySelector('[data-portal-location]').textContent = `${lgu.name}, Pangasinan`; section.querySelector('[data-portal-description]').textContent = `A separate community-focused website is available for ${lgu.name}. Explore the local portal for more information and resources.`; section.querySelector('[data-portal-link]').href = url; }
       const select = byId('selector'); select.replaceChildren();
       for (const row of registry) select.append(new Option(row.name, row.id, false, row.id === id));
@@ -281,14 +283,18 @@
       select.addEventListener('change', () => { location.href = `lgu.html?id=${encodeURIComponent(select.value)}${location.hash}`; });
       byId('status').hidden = true; host.hidden = false;
       const extra = await json(`data/lgu-profiles/${encodeURIComponent(lgu.id)}.json`, true);
-      const model = aggregate(lgu, graph, extra);
+       const model = aggregate(lgu, graph, extra);
+       const district = model.extra?.legislative?.district;
+       byId('meta').textContent = `Pangasinan · ${district?.name || 'Legislative district not supplied'}`;
+       byId('overview-title').textContent = `Where is ${lgu.name}?`;
+       const mapLink = el('a', 'Explore city map'); mapLink.href = `municipality-map.html?psgc=${encodeURIComponent(lgu.psgc)}`; mapLink.className = 'btn btn-outline'; byId('header-actions').append(mapLink);
       byId('optional-status').textContent = model.extra ? '' : 'Additional collections are unavailable; the registry and directly linked records are still shown.';
       for (const [label, value, note] of [
         ['Population', number(lgu.population), lgu.population_reference_date ? `Counted ${lgu.population_reference_date}` : 'Reference date not supplied'],
         ['Barangays', model.extra?.barangay_count == null ? 'Not available' : String(model.extra.barangay_count), 'Collected registry; source version applies'],
         ['LGU type', lgu.classification === 'city' ? 'City' : lgu.classification === 'municipality' ? 'Municipality' : 'Not supplied', 'From the published registry'],
-        ['Local statistics', String(model.statistics.length), 'Published observations, not summed'],
-      ]) { const glyph = label === 'Population' ? 'population' : label === 'Barangays' ? 'barangays' : label === 'LGU type' ? 'type' : 'statistics'; const card = el('div', undefined, 'lgu-kpi'); card.append(icon(glyph, 'lgu-kpi-icon'), el('span', label), el('strong', value), el('small', note)); byId('kpis').append(card); }
+         ['Legislative district', district?.name || 'Not available', 'District reference'],
+       ]) { const glyph = label === 'Population' ? 'population' : label === 'Barangays' ? 'barangays' : label === 'LGU type' ? 'type' : 'district'; const card = el('div', undefined, 'lgu-kpi'); card.append(icon(glyph, 'lgu-kpi-icon'), el('span', label), el('strong', value), el('small', note)); byId('kpis').append(card); }
       byId('overview').append(el('p', `${lgu.name} / ${lgu.classification || 'classification not supplied'}.`), el('p', lgu.population_reference_date ? `Population reference: ${lgu.population_reference_date}. Administrative listing: ${lgu.psgc_release || 'not supplied'}.` : 'Reference dates are not yet collected.', 'lgu-caption'));
       if (lgu.publication_status === 'approved' && lgu.is_mock === false) {
         const provenance = el('details'); provenance.append(el('summary', 'Published registry context'));

@@ -5,7 +5,8 @@
 .government-directory label{display:grid;gap:.35rem;flex:1;min-width:12rem;font-weight:600}
 .government-directory input,.government-directory select{width:100%;min-height:var(--control-height);padding:.65rem;border:1px solid var(--line-strong);border-radius:var(--radius);background:var(--paper);color:var(--ink);font:inherit}
 .government-directory .gd-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:1rem 0 2rem}
-.government-directory .gd-card{padding:1.1rem;border:1px solid var(--line);border-top:3px solid var(--blue-deep);border-radius:var(--radius);background:var(--paper);min-width:0;overflow-wrap:anywhere;transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}.government-directory .gd-card:hover,.government-directory .gd-card:focus-within{border-color:var(--blue-deep);box-shadow:0 4px 14px rgba(1,64,127,.08);transform:translateY(-1px)}
+ .government-directory .gd-card{position:relative;padding:1.1rem;border:1px solid var(--line);border-top:3px solid var(--blue-deep);border-radius:var(--radius);background:var(--paper);min-width:0;overflow:hidden;overflow-wrap:anywhere;transition:border-color .15s ease,box-shadow .15s ease,transform .15s ease}.government-directory .gd-card:hover,.government-directory .gd-card:focus-within{border-color:var(--blue-deep);box-shadow:0 4px 14px rgba(1,64,127,.08);transform:translateY(-1px)}
+.government-directory .gd-card-boundary{position:absolute;z-index:0;top:50%;left:50%;width:90%;height:80%;transform:translate(-50%,-50%);fill:var(--blue-soft);stroke:var(--blue-deep);stroke-width:.9;opacity:.11;pointer-events:none}.government-directory .gd-card>:not(.gd-card-boundary){position:relative;z-index:1}
 .government-directory .gd-card :is(h4,h5){font-size:1.12rem;margin:.35rem 0}
 .government-directory .gd-card p{margin:.5rem 0;font-size:.94rem}
 .government-directory .gd-role{font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:#385773;font-weight:700}
