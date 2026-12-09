@@ -505,6 +505,7 @@ p {
 .page-hero.project-locations-hero::before,
 .transparency .tp-header::before,
 .historical-budget-hero::before { top: 0; right: 0; bottom: 0; width: min(68vw, 920px); background: url("capitol-building.png") right bottom / contain no-repeat; opacity: .28; }
+.hero-image-credit { margin: 14px 0 0; color: inherit; font-size: 11px; line-height: 1.4; opacity: .72; }
 .wave-hero { position: relative; isolation: isolate; background: var(--blue-deep); color: #fff; padding: 32px 0 80px; }
 .wave-hero.historical-budget-hero::before,
 .transparency .tp-header::before { top: 0; right: 0; bottom: 0; width: min(68vw, 920px); background: url("capitol-building.png") right bottom / contain no-repeat; opacity: .28; }
