@@ -3,8 +3,8 @@
   'use strict';
   const ns = 'http://www.w3.org/2000/svg', xlink = 'http://www.w3.org/1999/xlink', instances = new WeakMap();
   let shared, leadership, sequence = 0;
-  const betterPortalPsgcs = new Set(['0105503000','0105504000','0105511000','0105528000','0105531000','0105532000']);
-  const betterLguPortals = { '0105503000': 'https://betternalaminoscity.org/', '0105504000': 'https://betteralcala.org/', '0105511000': 'https://betterbayambang.vercel.app/', '0105528000': 'https://bettermapandan.org/', '0105531000': 'https://betterrosales.org/', '0105532000': 'https://bettersancarlos.vercel.app/' };
+  const betterPortalPsgcs = new Set(['0105503000','0105504000','0105511000','0105526000','0105528000','0105531000','0105532000']);
+  const betterLguPortals = { '0105503000': 'https://betternalaminoscity.org/', '0105504000': 'https://betteralcala.org/', '0105511000': 'https://betterbayambang.vercel.app/', '0105526000': 'https://bettermangaldan.org/', '0105528000': 'https://bettermapandan.org/', '0105531000': 'https://betterrosales.org/', '0105532000': 'https://bettersancarlos.vercel.app/' };
   function loadLeadership() {
     if (!leadership) leadership = fetch('data/government-leadership.json').then(response => response.ok ? response.json() : null).catch(() => null);
     return leadership;
