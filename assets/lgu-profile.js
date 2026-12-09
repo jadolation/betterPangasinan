@@ -203,6 +203,18 @@
       card.append(evidence(row, model)); target.append(card);
     }
   }
+  function drawBoundary(feature, svg) {
+    const geometry = feature?.geometry;
+    const rings = geometry?.type === 'Polygon' ? [geometry.coordinates] : geometry?.type === 'MultiPolygon' ? geometry.coordinates : [];
+    const points = rings.flatMap(polygon => polygon.flatMap(ring => ring));
+    if (!points.length) return;
+    const xs = points.map(point => point[0]), ys = points.map(point => point[1]);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const scale = Math.min(154 / Math.max(maxX - minX, .0001), 94 / Math.max(maxY - minY, .0001));
+    let pathData = '';
+    rings.forEach(polygon => polygon.forEach(ring => { pathData += `M${ring.map(point => `${82 + (point[0] - (minX + maxX) / 2) * scale},${60 - (point[1] - (minY + maxY) / 2) * scale}`).join('L')}Z`; }));
+    const path = document.createElementNS('http://www.w3.org/2000/svg', 'path'); path.setAttribute('d', pathData); svg.replaceChildren(path);
+  }
   function renderOfficial(model) {
     const target = byId('official'); target.replaceChildren();
     const lgu = model.lgu;
@@ -252,12 +264,14 @@
   }
   async function init() {
     try {
-      const graph = await json('data/public.json');
+      const [graph, geography] = await Promise.all([json('data/public.json'), json('data/geography/municipalities.geojson', true)]);
       if (!Array.isArray(graph.lgus)) throw new Error('Invalid registry');
       const registry = graph.lgus.filter(published);
       const id = new URLSearchParams(location.search).get('id');
       const lgu = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id || '') ? registry.find(row => row.id === id) : null;
       if (!lgu) { byId('status').replaceChildren(el('p', 'This profile is not available. Choose a published city or municipality.')); const a = el('a', 'Explore LGUs'); a.href = 'lgus.html'; byId('status').append(a); return; }
+      const boundary = (geography?.features || []).find(feature => String(feature.properties?.psgc || '') === String(lgu.psgc || ''));
+      if (boundary) drawBoundary(boundary, byId('boundary'));
       byId('name').textContent = lgu.name; document.title = `${lgu.name} | Better Pangasinan`;
       byId('intro').textContent = 'Your community at a glance, with its local records and original sources.';
        if (betterLguPortals[lgu.psgc]) { const url = betterLguPortals[lgu.psgc]; const portal = document.createElement('a'); portal.className = 'lgu-portal-link'; portal.href = url; portal.target = '_blank'; portal.rel = 'noopener noreferrer'; const emblem = document.createElement('img'); emblem.src = 'assets/portal-emblem-blue.png'; emblem.alt = ''; emblem.width = 20; emblem.height = 20; emblem.loading = 'lazy'; portal.append(emblem, document.createTextNode('Open Better LGU portal')); byId('intro').after(portal); const section = document.getElementById('better-portal'); const nav = host.querySelector('[data-portal-nav]'); section.hidden = false; nav.hidden = false; section.querySelector('[data-portal-explore]').textContent = lgu.name; section.querySelector('[data-portal-name]').textContent = `Better ${lgu.name}`; section.querySelector('[data-portal-location]').textContent = `${lgu.name}, Pangasinan`; section.querySelector('[data-portal-description]').textContent = `A separate community-focused website is available for ${lgu.name}. Explore the local portal for more information and resources.`; section.querySelector('[data-portal-link]').href = url; }
