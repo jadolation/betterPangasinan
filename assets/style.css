@@ -77,7 +77,9 @@
 .profile-barangays input { max-width: 100%; width: 400px; min-height: 44px; padding: 10px; border: 1px solid var(--line); font: inherit; }
 .profile-barangays li { padding-block: 5px; }
 .preview-banner { padding: 14px 24px; border-block: 2px solid var(--gold-ink); background: var(--gold-soft); font: 14px/1.6 var(--font-display); color: var(--ink); }
-.lgu-directory-card { padding: 22px; border-top: 3px solid var(--blue-deep); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.lgu-directory-card { position: relative; padding: 22px; border-top: 3px solid var(--blue-deep); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; overflow: hidden; }
+.lgu-card-boundary { position: absolute; z-index: 0; top: 14px; right: 12px; width: 58%; height: 48%; fill: var(--blue-soft); stroke: var(--blue-deep); stroke-width: 1.2; opacity: .52; pointer-events: none; }
+.lgu-directory-card > :not(.lgu-card-boundary) { position: relative; z-index: 1; }
 .lgu-directory-card:hover, .lgu-directory-card:focus-within { border-color: var(--blue-deep); box-shadow: 0 4px 14px rgba(1, 64, 127, .08); transform: translateY(-1px); }
 .lgu-card-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .lgu-card-icon { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: var(--radius-md); background: var(--blue-soft); color: var(--blue-deep); }
