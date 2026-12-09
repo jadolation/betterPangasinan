@@ -505,7 +505,7 @@ p {
 .page-hero.project-locations-hero::before,
 .transparency .tp-header::before,
 .historical-budget-hero::before { top: 0; right: 0; bottom: 0; width: min(68vw, 920px); background: url("capitol-building.png") right bottom / contain no-repeat; opacity: .28; }
-.hero-image-credit { margin: 14px 0 0; color: inherit; font-size: 11px; line-height: 1.4; opacity: .72; }
+.hero-image-credit { margin: 14px 0 0; color: inherit; font: 400 11px/1.4 var(--font-body); opacity: .72; }
 .wave-hero { position: relative; isolation: isolate; background: var(--blue-deep); color: #fff; padding: 32px 0 80px; }
 .wave-hero.historical-budget-hero::before,
 .transparency .tp-header::before { top: 0; right: 0; bottom: 0; width: min(68vw, 920px); background: url("capitol-building.png") right bottom / contain no-repeat; opacity: .28; }
@@ -767,6 +767,12 @@ p {
 .bettergov-initiative { display: flex; align-items: center; gap: 12px; margin-top: 0; padding: 16px 0 8px; color: var(--ink-soft); }
 .bettergov-initiative img { flex: 0 0 auto; width: 34px; height: 34px; object-fit: contain; }
 .bettergov-initiative p { margin: 0; font-size: 13px; }
+.about-contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); align-items: end; gap: 32px; }
+.about-contact-links { display: grid; gap: 10px; }
+.about-contact-links a { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--line); border-left: 3px solid var(--blue-deep); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-decoration: none; }
+.about-contact-links a:hover { border-color: var(--blue-deep); box-shadow: var(--shadow-card); text-decoration: none; }
+.about-contact-label { color: var(--ink-soft); font: 700 11px var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+.about-contact-links strong { overflow-wrap: anywhere; color: var(--blue-deep); font: 700 16px var(--font-display); }
 
 .cost-chip {
   display: inline-block;
@@ -850,6 +856,7 @@ p {
   html:not(.js) .nav-links { position: static; width: 100%; padding: 12px 0 0; }
 
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .about-contact { grid-template-columns: 1fr; gap: 20px; }
   .footer-grid { grid-template-columns: 1fr; }
   .notice { flex-direction: column; }
   .hero .wrap { padding: 56px 24px 84px; }
