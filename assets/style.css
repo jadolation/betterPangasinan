@@ -128,6 +128,7 @@
 .home-map-popup-coords { color: var(--ink-soft); font-size: 12px; }
 .home-map-popup-meta { color: var(--ink); font-size: 12px; line-height: 1.4; }
 .home-map-popup-action { display: inline-flex; align-items: center; min-height: 36px; color: var(--blue-deep); font-size: 13px; font-weight: 700; }
+.home-project-map-legend { margin-top: 14px; }
 .home-government { background: var(--paper); }
 .home-government-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; gap: 44px; }
 .home-government-layout > .home-snapshot-heading { margin-bottom: 0; }
