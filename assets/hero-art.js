@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const heroes = [...document.querySelectorAll('.hero, .page-hero, .tp-header, .wave-hero')];
+  const heroes = [...document.querySelectorAll('.hero')];
   if (!heroes.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const artwork = ['hero-boats.png', 'capitol-building.png', 'hero-cover-photo.png'];
   const placement = [
