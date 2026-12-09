@@ -12,10 +12,12 @@
     fmr: '<path d="M4 20c4-5 5-11 16-16M4 20h16M8 15l3 2M13 10l3 2"/>',
     hfep: '<path d="M12 21s7-5.8 7-11a7 7 0 0 0-14 0c0 5.2 7 11 7 11Z"/><path d="M12 7v6M9 10h6"/>',
     nia: '<path d="M12 3s6 6.2 6 11a6 6 0 0 1-12 0c0-4.8 6-11 6-11Z"/><path d="M9 16c1.2 1.5 2.8 2 5 1.5"/>',
+    road: '<path d="M5 21 9 3h6l4 18"/><path d="M12 6v3m0 4v3m0 4v2"/>',
+    bridge: '<path d="M3 18h18M5 18V9m14 9V9M3 9c3 0 4 4 9 4s6-4 9-4M8 18v-4m8 4v-4"/>',
     other: '<path d="M4 6h16v14H4zM7 6V4h10v2M8 11h8M8 15h5"/>'
   };
   const icon = (name, className) => { const wrapper = node('span'); wrapper.className = className; wrapper.setAttribute('aria-hidden', 'true'); wrapper.innerHTML = `<svg viewBox="0 0 24 24">${iconPaths[name] || iconPaths.pin}</svg>`; return wrapper; };
-  const projectIcon = p => ['dpwh', 'fmr', 'hfep', 'nia'].includes(p.dataset) ? p.dataset : 'other';
+  const projectIcon = p => { const title = String(p.title || '').toLowerCase(); if (title.includes('bridge')) return 'bridge'; if (title.includes('road') || p.dataset === 'fmr') return 'road'; return ['dpwh', 'hfep', 'nia'].includes(p.dataset) ? p.dataset : 'other'; };
   const point = p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite) && Math.abs(p[0]) <= 180 && Math.abs(p[1]) <= 90;
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const words = value => String(value ?? 'Unknown').replaceAll('_', ' ');

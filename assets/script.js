@@ -24,13 +24,15 @@ document.addEventListener('DOMContentLoaded', function () {
    var form = document.querySelector('#lgu-search');
    if (!form) return;
    function element(tag, text, className) { var node = document.createElement(tag); if (text !== undefined) node.textContent = text; if (className) node.className = className; return node; }
-   var betterLguPortals = { '0105503000': 'https://betternalaminoscity.org/', '0105504000': 'https://betteralcala.org/', '0105511000': 'https://betterbayambang.vercel.app/', '0105528000': 'https://bettermapandan.org/', '0105531000': 'https://betterrosales.org/', '0105532000': 'https://bettersancarlos.vercel.app/' };
+   var betterLguPortals = { '0105503000': 'https://betternalaminoscity.org/', '0105504000': 'https://betteralcala.org/', '0105511000': 'https://betterbayambang.vercel.app/', '0105526000': 'https://bettermangaldan.org/', '0105528000': 'https://bettermapandan.org/', '0105531000': 'https://betterrosales.org/', '0105532000': 'https://bettersancarlos.vercel.app/' };
    function lguIcon(classification) { var icon = element('span', undefined, 'lgu-card-icon'); icon.setAttribute('aria-hidden', 'true'); icon.innerHTML = classification === 'city' ? '<svg viewBox="0 0 24 24"><path d="M4 20V8l8-5 8 5v12H4Z"/><path d="M8 20v-6h8v6M8 10h.01M12 10h.01M16 10h.01"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M3 10h18M5 10v10M9 10v10M15 10v10M19 10v10M3 20h18M4 10l8-6 8 6"/></svg>'; return icon; }
   Promise.all([
     fetch('data/public.json').then(function (response) { if (!response.ok) throw new Error('Unavailable'); return response.json(); }),
-    fetch('locales/en.json').then(function (response) { return response.ok ? response.json() : {}; }).catch(function () { return {}; })
+     fetch('locales/en.json').then(function (response) { return response.ok ? response.json() : {}; }).catch(function () { return {}; }),
+     fetch('data/geography/municipalities.geojson').then(function (response) { return response.ok ? response.json() : null; }).catch(function () { return null; })
   ]).then(function (loaded) {
-    var data = loaded[0], dictionary = loaded[1];
+     var data = loaded[0], dictionary = loaded[1], geography = loaded[2];
+     var geographyByPsgc = new Map((geography?.features || []).map(function (feature) { return [String(feature.properties?.psgc || ''), feature]; }));
     if (!Array.isArray(data.lgus)) throw new Error('Invalid directory');
     var mode = document.querySelector('meta[name="data-mode"]')?.content;
     var records = data.lgus.filter(function (record) { return mode === 'test' || (record.is_mock === false && (mode === 'preview' || record.publication_status === 'approved')); });
@@ -41,12 +43,26 @@ document.addEventListener('DOMContentLoaded', function () {
       if (reset) limit = 12;
       var filtered = records.filter(function (record) { return record.name.toLocaleLowerCase().includes(query.value.trim().toLocaleLowerCase()) && (!type.value || record.classification === type.value); });
       var results = document.querySelector('#lgu-results'); results.replaceChildren();
-      filtered.slice(0, limit).forEach(function (record) {
-         var card = element('article', undefined, 'card lgu-directory-card');
-         var heading = element('div', undefined, 'lgu-card-heading'); heading.append(lguIcon(record.classification), element('span', record.classification === 'city' ? 'City' : 'Municipality', 'badge')); card.append(heading, element('h2', record.name));
+       filtered.slice(0, limit).forEach(function (record) {
+          var card = element('article', undefined, 'card lgu-directory-card');
+          var feature = geographyByPsgc.get(String(record.psgc || ''));
+          if (feature) {
+            var background = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); background.classList.add('lgu-card-boundary'); background.setAttribute('viewBox', '0 0 180 120'); background.setAttribute('aria-hidden', 'true');
+            var rings = feature.geometry?.type === 'Polygon' ? [feature.geometry.coordinates] : feature.geometry?.type === 'MultiPolygon' ? feature.geometry.coordinates : [];
+            var points = rings.flatMap(function (polygon) { return polygon.flatMap(function (ring) { return ring; }); });
+            if (points.length) {
+              var xs = points.map(function (point) { return point[0]; }), ys = points.map(function (point) { return point[1]; });
+              var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs), minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
+              var scale = Math.min(154 / Math.max(maxX - minX, 0.0001), 94 / Math.max(maxY - minY, 0.0001));
+              var path = document.createElementNS('http://www.w3.org/2000/svg', 'path'), pathData = '';
+              rings.forEach(function (polygon) { polygon.forEach(function (ring) { pathData += 'M' + ring.map(function (point) { return `${82 + (point[0] - (minX + maxX) / 2) * scale},${60 - (point[1] - (minY + maxY) / 2) * scale}`; }).join('L') + 'Z'; }); });
+              path.setAttribute('d', pathData); background.append(path); card.append(background);
+            }
+          }
+          var heading = element('div', undefined, 'lgu-card-heading'); heading.append(lguIcon(record.classification), element('span', record.classification === 'city' ? 'City' : 'Municipality', 'badge')); card.append(heading, element('h2', record.name));
         card.append(element('p', record.population == null ? 'Population not supplied' : Number(record.population).toLocaleString('en-PH') + ' people / ' + (record.population_reference_date || record.reporting_period || 'reference not supplied').slice(0, 4)));
           var actions = element('div', undefined, 'lgu-card-actions');
-          if (betterLguPortals[record.psgc]) { var portal = element('a', 'Open Better LGU portal', 'lgu-portal-link'); portal.href = betterLguPortals[record.psgc]; portal.target = '_blank'; portal.rel = 'noopener noreferrer'; actions.append(portal); }
+          if (betterLguPortals[record.psgc]) { var portal = element('a', undefined, 'lgu-portal-link'); portal.href = betterLguPortals[record.psgc]; portal.target = '_blank'; portal.rel = 'noopener noreferrer'; var emblem = document.createElement('img'); emblem.src = 'assets/portal-emblem-blue.png'; emblem.alt = ''; emblem.width = 20; emblem.height = 20; emblem.loading = 'lazy'; portal.append(emblem, document.createTextNode('Open Better LGU portal')); actions.append(portal); }
           var link = element('a', 'View profile', 'card-link'); link.href = 'lgu.html?id=' + encodeURIComponent(record.id); actions.append(link);
           card.append(actions);
         var details = element('details'); details.append(element('summary', 'Source and geographic code'));

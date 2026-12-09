@@ -77,7 +77,9 @@
 .profile-barangays input { max-width: 100%; width: 400px; min-height: 44px; padding: 10px; border: 1px solid var(--line); font: inherit; }
 .profile-barangays li { padding-block: 5px; }
 .preview-banner { padding: 14px 24px; border-block: 2px solid var(--gold-ink); background: var(--gold-soft); font: 14px/1.6 var(--font-display); color: var(--ink); }
-.lgu-directory-card { padding: 22px; border-top: 3px solid var(--blue-deep); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.lgu-directory-card { position: relative; padding: 22px; border-top: 3px solid var(--blue-deep); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; overflow: hidden; }
+.lgu-card-boundary { position: absolute; z-index: 0; top: 14px; right: 12px; width: 58%; height: 48%; fill: var(--blue-soft); stroke: var(--blue-deep); stroke-width: 1.2; opacity: .52; pointer-events: none; }
+.lgu-directory-card > :not(.lgu-card-boundary) { position: relative; z-index: 1; }
 .lgu-directory-card:hover, .lgu-directory-card:focus-within { border-color: var(--blue-deep); box-shadow: 0 4px 14px rgba(1, 64, 127, .08); transform: translateY(-1px); }
 .lgu-card-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .lgu-card-icon { display: grid; place-items: center; flex: 0 0 34px; width: 34px; height: 34px; border-radius: var(--radius-md); background: var(--blue-soft); color: var(--blue-deep); }
@@ -87,7 +89,7 @@
 .lgu-card-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: 20px; }
 .lgu-card-actions .card-link { margin-top: 0; }
 .lgu-directory-card .card-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.lgu-portal-link { display: inline-flex; align-items: center; width: fit-content; min-height: 36px; padding: 7px 10px; border: 1px solid var(--gold-ink); border-radius: var(--radius-pill); background: var(--gold-soft); color: var(--gold-ink); font: 700 12px var(--font-display); text-decoration: none; }
+.lgu-portal-link { display: inline-flex; align-items: center; gap: 8px; width: fit-content; min-height: 36px; padding: 7px 10px; border: 1px solid var(--gold-ink); border-radius: var(--radius-pill); background: var(--gold-soft); color: var(--gold-ink); font: 700 12px var(--font-display); text-decoration: none; }.lgu-portal-link img { width: 20px; height: 20px; object-fit: contain; }
 .lgu-portal-link:hover { background: var(--gold); color: var(--ink); text-decoration: none; }
 .province-source-details { margin-block: 16px; font: 14px/1.6 var(--font-display); }
 .province-source-details summary { min-height: 44px; padding-block: 10px; cursor: pointer; color: var(--blue-deep); }
@@ -124,9 +126,11 @@
 .home-map-popup-kicker { color: var(--blue-bright); font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
 .home-map-popup-card strong { color: var(--blue-deep); font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
 .home-map-popup-status { width: fit-content; padding: 4px 7px; border-radius: var(--radius-pill); background: var(--blue-soft); color: var(--blue-deep); font-size: 11px; font-weight: 600; text-transform: capitalize; }
+.home-map-popup-status--warning { background: #fbe1df; color: #a52621; }
 .home-map-popup-coords { color: var(--ink-soft); font-size: 12px; }
 .home-map-popup-meta { color: var(--ink); font-size: 12px; line-height: 1.4; }
 .home-map-popup-action { display: inline-flex; align-items: center; min-height: 36px; color: var(--blue-deep); font-size: 13px; font-weight: 700; }
+.home-project-map-legend { margin-top: 14px; }
 .home-government { background: var(--paper); }
 .home-government-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: start; gap: 44px; }
 .home-government-layout > .home-snapshot-heading { margin-bottom: 0; }
@@ -503,6 +507,7 @@ p {
 .page-hero.project-locations-hero::before,
 .transparency .tp-header::before,
 .historical-budget-hero::before { top: 0; right: 0; bottom: 0; width: min(68vw, 920px); background: url("capitol-building.png") right bottom / contain no-repeat; opacity: .28; }
+.hero-image-credit { margin: 14px 0 0; color: inherit; font: 400 11px/1.4 var(--font-body); opacity: .72; }
 .wave-hero { position: relative; isolation: isolate; background: var(--blue-deep); color: #fff; padding: 32px 0 80px; }
 .wave-hero.historical-budget-hero::before,
 .transparency .tp-header::before { top: 0; right: 0; bottom: 0; width: min(68vw, 920px); background: url("capitol-building.png") right bottom / contain no-repeat; opacity: .28; }
@@ -753,7 +758,7 @@ p {
 }
 
 .footer-bottom {
-  padding-top: 20px;
+  padding-top: 12px;
   font-size: 13px;
   color: var(--ink-soft);
 }
@@ -761,6 +766,15 @@ p {
 .footer-bottom strong {
   color: var(--ink);
 }
+.bettergov-initiative { display: flex; align-items: center; gap: 12px; margin-top: 0; padding: 16px 0 8px; color: var(--ink-soft); }
+.bettergov-initiative img { flex: 0 0 auto; width: 34px; height: 34px; object-fit: contain; }
+.bettergov-initiative p { margin: 0; font-size: 13px; }
+.about-contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, .8fr); align-items: end; gap: 32px; }
+.about-contact-links { display: grid; gap: 10px; }
+.about-contact-links a { display: grid; gap: 4px; padding: 16px 18px; border: 1px solid var(--line); border-left: 3px solid var(--blue-deep); border-radius: var(--radius); background: var(--paper); color: var(--ink); text-decoration: none; }
+.about-contact-links a:hover { border-color: var(--blue-deep); box-shadow: var(--shadow-card); text-decoration: none; }
+.about-contact-label { color: var(--ink-soft); font: 700 11px var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+.about-contact-links strong { overflow-wrap: anywhere; color: var(--blue-deep); font: 700 16px var(--font-display); }
 
 .cost-chip {
   display: inline-block;
@@ -844,6 +858,7 @@ p {
   html:not(.js) .nav-links { position: static; width: 100%; padding: 12px 0 0; }
 
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  .about-contact { grid-template-columns: 1fr; gap: 20px; }
   .footer-grid { grid-template-columns: 1fr; }
   .notice { flex-direction: column; }
   .hero .wrap { padding: 56px 24px 84px; }

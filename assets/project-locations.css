@@ -33,13 +33,21 @@
 .pl-map-symbol--warning { border-color: var(--pl-amber); }
 .pl-map-symbol svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
 .pl-map-symbol--fmr { background: #2c6e49; }
+.pl-map-symbol--road { background: #2c6e49; }
+.pl-map-symbol--bridge { background: #6a4c93; }
 .pl-map-symbol--hfep { background: var(--gold-ink); }
 .pl-map-symbol--nia { background: #167c80; }
 .pl-map-symbol--other { background: var(--brown-earth); }
-.pl-map-symbol--fmr.pl-map-symbol--end, .pl-map-symbol--hfep.pl-map-symbol--end, .pl-map-symbol--nia.pl-map-symbol--end, .pl-map-symbol--other.pl-map-symbol--end { background: var(--gold); color: var(--gold-ink); }
+.pl-map-symbol--warning { background: #c9342f; color: #fff; border-color: #fff; }
+.pl-map-symbol--fmr.pl-map-symbol--end, .pl-map-symbol--road.pl-map-symbol--end, .pl-map-symbol--bridge.pl-map-symbol--end, .pl-map-symbol--hfep.pl-map-symbol--end, .pl-map-symbol--nia.pl-map-symbol--end, .pl-map-symbol--other.pl-map-symbol--end { background: var(--gold); color: var(--gold-ink); }
+.pl-map-symbol--warning.pl-map-symbol--end { background: #c9342f; color: #fff; }
 .pl-cluster-marker { display: grid; place-items: center; width: 42px !important; height: 42px !important; border: 3px solid rgba(255, 255, 255, .85); border-radius: 50%; background: var(--blue-deep); color: #fff; box-shadow: 0 2px 8px rgba(1, 64, 127, .35); font: 700 13px/1 var(--font-display); }
 .pl-cluster-marker span { display: grid; place-items: center; width: 100%; height: 100%; }
-.pl-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; }
+.pl-legend { display: flex; gap: 10px 16px; flex-wrap: wrap; align-items: center; margin: 16px 0; font-size: 12px; }
+.pl-legend-item { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-soft); }
+.pl-legend-symbol { display: grid; place-items: center; width: 25px; height: 25px; border: 2px solid #fff; border-radius: 7px; color: #fff; box-shadow: 0 1px 3px rgba(1,64,127,.2); }
+.pl-legend-symbol svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.pl-legend-symbol--dpwh { background: var(--blue-deep); }.pl-legend-symbol--road { background: #2c6e49; }.pl-legend-symbol--bridge { background: #6a4c93; }.pl-legend-symbol--hfep { background: var(--gold-ink); }.pl-legend-symbol--nia { background: #167c80; }.pl-legend-symbol--other { background: var(--brown-earth); }.pl-legend-symbol--warning { background: #c9342f; }
 .pl-start { color: var(--pl-blue); } .pl-end { color: var(--pl-gold); } .pl-warning { color: var(--pl-amber); }
 #pl-map-status, .pl-boundary-credit, #pl-status { font-size: 13px; color: var(--ink-soft); }
 #pl-detail { position: sticky; top: 112px; min-width: 0; padding: 20px; background: var(--paper); border: 1px solid var(--line); border-top: 3px solid var(--blue-deep); border-radius: var(--radius); box-shadow: 0 2px 0 rgba(1, 64, 127, .03); }
