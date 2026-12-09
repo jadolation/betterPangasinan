@@ -973,3 +973,12 @@ h1, h2, h3, p, a { overflow-wrap: break-word; }
   .nav-links a { font-size: 15px; }
 }
 @media (max-width: 360px) { .wrap { padding-inline: 18px; } .brand-text .top { font-size: 14px; } .brand-text .bottom { font-size: 10px; } .hero .wrap { padding-inline: 18px; } }
+
+/* Interchangeable hero artwork. Keep this override last so page-specific background shorthands cannot mask it. */
+.hero::before, .page-hero::before, .tp-header::before, .wave-hero::before { background-image: var(--hero-art-image, url("hero-boats.png")); transition: opacity .3s ease; }
+.hero::before, .page-hero::before, .tp-header::before, .wave-hero::before { background-position: var(--hero-art-position, right bottom 18px); background-size: var(--hero-art-size, contain); }
+.hero { --hero-art-position: right bottom 18px; --hero-art-size: contain; }
+.government-hero, .historical-budget-hero, .tp-header { --hero-art-image: url("capitol-building.png"); --hero-art-position: calc(100% + 70px) bottom; --hero-art-size: auto 95%; }
+.hero { --hero-art-position: right bottom 18px; --hero-art-size: contain; }
+@media (max-width: 720px) { .hero { --hero-art-position: center bottom 8px; --hero-art-size: auto 105%; } }
+.hero-art-fading::before { opacity: 0 !important; }
