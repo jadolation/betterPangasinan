@@ -8,9 +8,24 @@
   const emergencyBanner = document.querySelector('.emergency-banner');
   const measure = () => {
     const bannerHeight = emergencyBanner?.getBoundingClientRect().height || 0;
-    root.style.setProperty('--site-header-height', `${(header?.getBoundingClientRect().height || 0) + bannerHeight}px`);
+    const headerHeight = header?.getBoundingClientRect().height || 0;
+    const shellHeight = headerHeight + bannerHeight;
+    root.style.setProperty('--site-header-height', `${shellHeight}px`);
     root.style.setProperty('--explore-bar-height', `${exploreBar?.getBoundingClientRect().height || 0}px`);
     root.style.setProperty('--section-nav-height', `${nav?.getBoundingClientRect().height || localNav?.getBoundingClientRect().height || 0}px`);
+    if (nav && window.matchMedia('(max-width: 720px)').matches) {
+      nav.style.setProperty('position', 'fixed', 'important');
+      nav.style.setProperty('top', `${shellHeight}px`, 'important');
+      nav.style.setProperty('left', '0', 'important');
+      nav.style.setProperty('right', '0', 'important');
+      nav.style.setProperty('width', '100%', 'important');
+      const main = document.querySelector('main');
+      if (main) main.style.paddingTop = `${shellHeight + nav.getBoundingClientRect().height}px`;
+    } else if (nav) {
+      ['position', 'top', 'left', 'right', 'width'].forEach(property => nav.style.removeProperty(property));
+      const main = document.querySelector('main');
+      if (main) main.style.removeProperty('padding-top');
+    }
     root.classList.add('section-nav-ready');
   };
   measure();

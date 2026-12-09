@@ -47,6 +47,10 @@
   outline-offset: -3px;
 }
 html:not(.js) :is(.section-nav, [data-local-section-nav]) { position: static; }
+@media (max-width: 720px) {
+  main > .section-nav { position: fixed !important; top: var(--site-header-height, 140px) !important; left: 0; right: 0; width: 100%; z-index: 35; }
+  main > .section-nav + .transparency { padding-top: 0; }
+}
 .transparency {
   font-family: var(--font-display);
   padding-bottom: 48px;
