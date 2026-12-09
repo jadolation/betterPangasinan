@@ -21,9 +21,14 @@
 <link rel="icon" type="image/svg+xml" href="logo.svg" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Roboto+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="assets/style.css" />
 <link rel="stylesheet" href="assets/transparency.css" />
+<link rel="stylesheet" href="assets/design-system/tokens.css" />
+<link rel="stylesheet" href="assets/design-system/typography.css" />
+<link rel="stylesheet" href="assets/design-system/layout.css" />
+<link rel="stylesheet" href="assets/design-system/components.css" />
+<link rel="stylesheet" href="assets/design-system/utilities.css" />
 <meta name="data-mode" content="production">
 </head>
 <body>
@@ -83,7 +88,7 @@
 <link rel="stylesheet" href="assets/lgu-map.css">
 <div class="explore-bar"><div class="wrap"><nav class="explore-links" aria-label="Explore Pangasinan"><a href="lgus.html" aria-current="page">LGU directory</a><a href="municipality-map.html">Municipality map</a><a href="statistics.html">Population and statistics</a><a href="history.html">History and culture</a><a href="tourism.html">Tourism</a></nav></div></div>
 <div class="lgu-profile wrap">
-  <header class="lgu-profile-header"><div><a href="lgus.html" class="back-link">Back to LGU Explorer</a><h1 id="profile-name"><svg class="lgu-title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V8l8-5 8 5v12H4Z"/><path d="M8 20v-6h8v6M8 10h.01M12 10h.01M16 10h.01"/></svg>Your local government</h1><p id="profile-intro">Population, local records and useful public information in one place.</p></div><label for="profile-selector">Change city or municipality<select id="profile-selector" disabled><option value="">Choose an LGU</option></select></label></header>
+  <header class="lgu-profile-header"><svg id="profile-boundary" class="lgu-profile-boundary" viewBox="0 0 180 120" aria-hidden="true"></svg><div><a href="lgus.html" class="back-link">Back to LGU Explorer</a><h1 id="profile-name"><svg class="lgu-title-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V8l8-5 8 5v12H4Z"/><path d="M8 20v-6h8v6M8 10h.01M12 10h.01M16 10h.01"/></svg>Your local government</h1><p id="profile-intro">Population, local records and useful public information in one place.</p></div><label for="profile-selector">Change city or municipality<select id="profile-selector" disabled><option value="">Choose an LGU</option></select></label></header>
   <div id="profile-status" role="status"><p>Loading the selected community.</p><a href="lgus.html">Choose a city or municipality</a></div>
   <div id="profile-content" hidden>
  <div id="profile-kpis" class="lgu-kpis" aria-label="Local information at a glance"></div>

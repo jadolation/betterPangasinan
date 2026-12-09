@@ -1,0 +1,10 @@
+.btn { min-height: var(--control-height-lg); border-radius: var(--radius-pill); transition: background-color var(--transition-fast) ease, border-color var(--transition-fast) ease, box-shadow var(--transition-fast) ease, transform var(--transition-fast) ease; }
+.btn:hover { transform: translateY(-2px); }
+.page-hero h1, .tp-header h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.page-hero .lede, .tp-header > .wrap > p:not(.tp-eyebrow):not(.hero-image-credit) { max-width: 62ch; }
+.card, .about-card, .home-feature, .tp-module, .lgu-directory-card, .lgu-kpi, .search-panel { border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.card:hover, .about-card:hover, .home-feature:hover, .tp-module:hover, .lgu-directory-card:hover, .lgu-kpi:hover { box-shadow: var(--shadow-card-hover); }
+.lgu-card-icon, .lgu-stat-icon, .tp-module-icon { border-radius: var(--radius-md); }
+input, select, textarea { border-radius: var(--radius-sm); }
+.ds-card { padding: var(--space-6); border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--paper); box-shadow: var(--shadow-card); }
+@media (prefers-reduced-motion: reduce) { .btn:hover, .card:hover, .about-card:hover, .home-feature:hover, .tp-module:hover, .lgu-directory-card:hover, .lgu-kpi:hover { transform: none; } }
