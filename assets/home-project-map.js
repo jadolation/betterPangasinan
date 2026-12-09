@@ -37,14 +37,16 @@
       const [longitude, latitude] = feature.geometry.coordinates || [];
       if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) continue;
       bounds.push([latitude, longitude]);
-      const type = iconName(properties.dataset);
-      const marker = L.marker([latitude, longitude], { icon: L.divIcon({ className: 'pl-map-icon', html: `<span class="pl-map-symbol pl-map-symbol--${type}"><svg viewBox="0 0 24 24" aria-hidden="true">${paths[type]}</svg></span>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(points);
-      const projectId = String(properties.project_id || '');
-      const project = projectIndex.get(projectId);
+       const projectId = String(properties.project_id || '');
+       const project = projectIndex.get(projectId);
+       const type = iconName(properties.dataset || project?.dataset);
+       const status = properties.status || project?.display_status;
+       const warning = ['suspicious', 'needs_review'].includes(status);
+       const marker = L.marker([latitude, longitude], { icon: L.divIcon({ className: 'pl-map-icon', html: `<span class="pl-map-symbol pl-map-symbol--${type}${warning ? ' pl-map-symbol--warning' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true">${paths[type]}</svg></span>`, iconSize: [30, 30], iconAnchor: [15, 15] }) }).addTo(points);
       const amount = project?.upstream?.nep_php ?? project?.upstream?.house_php;
       const title = project?.title || 'Published project location';
       const location = project?.lgu_associations?.map(item => item.name || item).filter(Boolean).join(', ') || 'Pangasinan';
-      marker.bindPopup(`<div class="home-map-popup-card"><span class="home-map-popup-kicker">${escape(friendlyType(properties.dataset))}</span><strong>${escape(title)}</strong><span class="home-map-popup-status">${escape(friendlyStatus(properties.status))}</span><span class="home-map-popup-meta">Location: ${escape(location)}</span><span class="home-map-popup-meta">Published amount: ${escape(money(amount))}</span><span class="home-map-popup-coords">Coordinates: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}</span><a class="home-map-popup-action" href="map.html?project=${encodeURIComponent(projectId)}">Inspect project details</a></div>`, { className: 'home-map-popup', maxWidth: 320 });
+       marker.bindPopup(`<div class="home-map-popup-card"><span class="home-map-popup-kicker">${escape(friendlyType(type))}</span><strong>${escape(title)}</strong><span class="home-map-popup-status${warning ? ' home-map-popup-status--warning' : ''}">${escape(friendlyStatus(status))}</span><span class="home-map-popup-meta">Location: ${escape(location)}</span><span class="home-map-popup-meta">Published amount: ${escape(money(amount))}</span><span class="home-map-popup-coords">Coordinates: ${latitude.toFixed(5)}, ${longitude.toFixed(5)}</span><a class="home-map-popup-action" href="map.html?project=${encodeURIComponent(projectId)}">Inspect project details</a></div>`, { className: 'home-map-popup', maxWidth: 320 });
     }
     if (bounds.length) map.fitBounds(bounds, { padding: [24, 24], maxZoom: 9 }); else map.setView([16.05, 120.35], 9);
     status.textContent = `${bounds.length} mapped project endpoints in Pangasinan. Select a point for details or open the full map for filters and evidence.`;

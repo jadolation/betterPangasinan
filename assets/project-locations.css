@@ -36,7 +36,9 @@
 .pl-map-symbol--hfep { background: var(--gold-ink); }
 .pl-map-symbol--nia { background: #167c80; }
 .pl-map-symbol--other { background: var(--brown-earth); }
+.pl-map-symbol--warning { background: #c9342f; color: #fff; border-color: #fff; }
 .pl-map-symbol--fmr.pl-map-symbol--end, .pl-map-symbol--hfep.pl-map-symbol--end, .pl-map-symbol--nia.pl-map-symbol--end, .pl-map-symbol--other.pl-map-symbol--end { background: var(--gold); color: var(--gold-ink); }
+.pl-map-symbol--warning.pl-map-symbol--end { background: #c9342f; color: #fff; }
 .pl-cluster-marker { display: grid; place-items: center; width: 42px !important; height: 42px !important; border: 3px solid rgba(255, 255, 255, .85); border-radius: 50%; background: var(--blue-deep); color: #fff; box-shadow: 0 2px 8px rgba(1, 64, 127, .35); font: 700 13px/1 var(--font-display); }
 .pl-cluster-marker span { display: grid; place-items: center; width: 100%; height: 100%; }
 .pl-legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: 12px; }

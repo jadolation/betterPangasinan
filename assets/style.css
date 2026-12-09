@@ -124,6 +124,7 @@
 .home-map-popup-kicker { color: var(--blue-bright); font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
 .home-map-popup-card strong { color: var(--blue-deep); font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
 .home-map-popup-status { width: fit-content; padding: 4px 7px; border-radius: var(--radius-pill); background: var(--blue-soft); color: var(--blue-deep); font-size: 11px; font-weight: 600; text-transform: capitalize; }
+.home-map-popup-status--warning { background: #fbe1df; color: #a52621; }
 .home-map-popup-coords { color: var(--ink-soft); font-size: 12px; }
 .home-map-popup-meta { color: var(--ink); font-size: 12px; line-height: 1.4; }
 .home-map-popup-action { display: inline-flex; align-items: center; min-height: 36px; color: var(--blue-deep); font-size: 13px; font-weight: 700; }
