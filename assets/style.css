@@ -982,3 +982,5 @@ h1, h2, h3, p, a { overflow-wrap: break-word; }
 .hero { --hero-art-position: right bottom 18px; --hero-art-size: contain; }
 @media (max-width: 720px) { .hero { --hero-art-position: center bottom 8px; --hero-art-size: auto 105%; } }
 .hero-art-fading::before { opacity: 0 !important; }
+.hero-art-capitol::before { right: -70px !important; }
+.government-hero::before, .historical-budget-hero::before, .tp-header::before { right: -70px !important; }

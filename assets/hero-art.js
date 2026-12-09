@@ -21,6 +21,7 @@
         hero.style.setProperty('--hero-art-size', mobileBoat ? 'auto 105%' : placement[index].size);
         hero.style.setProperty('--hero-art-position', mobileBoat ? 'center bottom 8px' : placement[index].position);
         hero.classList.toggle('hero-art-salt', index === 2);
+        hero.classList.toggle('hero-art-capitol', index === 1);
         hero.classList.remove('hero-art-fading');
       }, 300);
     });
