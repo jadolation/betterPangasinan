@@ -1,0 +1,6 @@
+body { font-family: var(--font-body); }
+h1, h2, h3, h4, h5, h6, button, input, select, textarea { font-family: var(--font-display); }
+code, pre, .tp-mono, .pl-coordinate { font-family: var(--font-mono); }
+h1, h2, h3, h4 { letter-spacing: -.025em; }
+.ds-display { font-family: var(--font-display); letter-spacing: -.025em; }
+.ds-label { font: 700 .75rem/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }

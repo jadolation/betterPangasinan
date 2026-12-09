@@ -1,0 +1,7 @@
+.wrap { max-width: var(--max-w); padding-inline: var(--gutter-desktop); }
+.section { padding-block: clamp(3rem, 6vw, 4rem); }
+.ds-container { width: min(100% - 2 * var(--gutter-mobile), var(--max-w)); margin-inline: auto; }
+.ds-section { padding-block: clamp(3rem, 6vw, 4rem); }
+@media (max-width: 720px) {
+  .wrap { padding-inline: var(--gutter-mobile); }
+}
