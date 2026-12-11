@@ -17,9 +17,11 @@
       window.setTimeout(() => {
         hero.style.setProperty('--hero-art-image', `url("${artwork[index]}")`);
         hero.style.setProperty('--hero-art-position', placement[index].position);
-        const mobileBoat = index === 0 && window.matchMedia('(max-width: 720px)').matches;
-        hero.style.setProperty('--hero-art-size', mobileBoat ? 'auto 105%' : placement[index].size);
-        hero.style.setProperty('--hero-art-position', mobileBoat ? 'center bottom 8px' : placement[index].position);
+        const mobile = window.matchMedia('(max-width: 720px)').matches;
+        const mobileBoat = index === 0 && mobile;
+        const mobileCapitol = index === 1 && mobile;
+        hero.style.setProperty('--hero-art-size', mobileBoat ? 'auto 105%' : mobileCapitol ? 'cover' : placement[index].size);
+        hero.style.setProperty('--hero-art-position', mobileBoat ? 'center bottom 8px' : mobileCapitol ? 'center bottom' : placement[index].position);
         hero.classList.toggle('hero-art-salt', index === 2);
         hero.classList.toggle('hero-art-capitol', index === 1);
         hero.classList.remove('hero-art-fading');
