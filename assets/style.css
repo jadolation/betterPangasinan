@@ -937,6 +937,12 @@ p {
   .hero .wrap { padding: 56px 24px 84px; }
 }
 
+/* Keep Leaflet panes and controls below the persistent site chrome. */
+.municipality-map-canvas, .home-project-map-frame, .leaflet-container { position: relative; z-index: 0; isolation: isolate; }
+.emergency-banner { z-index: 1000; }
+.site-header { z-index: 900; }
+.explore-bar, nav.section-nav { z-index: 800; }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
