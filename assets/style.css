@@ -59,6 +59,19 @@
   --control-height: 44px;
   --control-height-lg: 48px;
   --shadow-card: 0 10px 24px rgba(1, 64, 127, 0.14);
+
+  /* Search Bar UI */
+  --pf-text: var(--ink);
+  --pf-font: var(--font-body);
+  --pf-input-height: var(--control-height);
+  --pf-background: var(--paper);
+  --pf-border: var(--line-strong);
+  --pf-border-radius: var(--radius);
+  --pf-outline-focus: var(--focus-ring);
+  --pf-outline-width: 3px;
+  --pf-outline-offset: 6px;
+  --pf-input-height: var(--control-height-lg);
+
 }
 
 .province-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; font-family: var(--font-display); }
