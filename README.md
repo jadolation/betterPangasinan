@@ -30,6 +30,12 @@ That directory is for local testing only and must not be deployed.
 The default build is production. Deploy only the generated `public/` directory.
 Root HTML files are compatibility build output, not independent page sources.
 Never deploy the whole repository or use test fixtures as production input.
+
+For GitHub Pages, select **GitHub Actions** as the source in **Settings → Pages**.
+To publish, run **Quality** manually on `main` from the Actions tab. The workflow
+checks the build and uploads only `public/`, including the generated map files
+in `data/project-locations/`. Pushes and pull requests run checks only.
+
 Run the browser regression suite with Node.js 22 or later:
 
 ```sh

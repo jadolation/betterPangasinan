@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, jandale-branch, web-crawler, web-crawler-data-usage]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,3 +41,24 @@ jobs:
 
       - name: Run SEO tests
         run: python -m pytest tests/seo -q
+
+      - name: Package the production site
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: quality
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
